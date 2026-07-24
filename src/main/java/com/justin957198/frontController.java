@@ -1,5 +1,7 @@
 package com.justin957198;
 
+import com.justin957198.DatabaseManager.DatabaseQueries;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -36,6 +38,9 @@ public class frontController {
     private Button SubmitLoginBtn;
 
     @FXML
+    private Label errorField;
+
+    @FXML
     private void exitWindow(ActionEvent event) {
         Stage window = (Stage) ExitBtn.getScene().getWindow();
         window.close();
@@ -63,6 +68,16 @@ public class frontController {
             LoginPasswordField.clear();
             SubmitLoginBtn.setOpacity(0);
             lofinFormShown = false;
+        }
+    }
+
+    @FXML
+    public void login(ActionEvent event) {
+        DatabaseQueries db = new DatabaseQueries();
+        if(LoginPasswordField.getText().isBlank() || LoginUsernameField.getText().isBlank()) {
+            errorField.setText("Please fill out Login");
+        } else {
+            db.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
         }
     }
 }

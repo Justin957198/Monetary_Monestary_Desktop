@@ -1,0 +1,37 @@
+package com.justin957198.Entities;
+
+public class BankUser {
+    private String username;
+    private String info;
+    private int pin;
+    private String status;
+    private String email;
+
+    public BankUser(String user, String info, int pin, String status, String email) {
+        this.username = user;
+        this.info = info;
+        this.pin = pin;
+        this.status = status;
+        this.email = email;
+    }
+
+    public void setUsername(String user) {
+        this.username = user;
+    }
+
+    public void setInfo(String info) {
+        this.info = info;
+    }
+
+    public void setPin(int pin) {
+        this.pin = pin;
+    }
+
+    public void setStatus(String stat) {
+        this.status = stat;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+}

@@ -1,0 +1,36 @@
+package com.justin957198.DatabaseManager;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.Properties;
+
+import com.mysql.cj.jdbc.MysqlDataSource;
+
+import io.github.cdimascio.dotenv.Dotenv;
+
+public abstract class SourceConnection {
+
+    public static Connection getConnection() {
+        Properties env = new Properties();
+        MysqlDataSource data;
+        try (FileInputStream input = new FileInputStream("mm_desktop/db_credentials.txt")){
+            env.load(input);
+            data = new MysqlDataSource();
+            data.setURL(env.getProperty("DATABASE_URL"));
+            data.setUser(env.getProperty("DATABASE_USER"));
+            data.setPassword(env.getProperty("DATABASE_PASS"));
+            return data.getConnection();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } catch (IOException e1) {
+            System.out.println("File could not be found");
+            e1.printStackTrace();
+        }
+        return null;
+    }
+    
+}

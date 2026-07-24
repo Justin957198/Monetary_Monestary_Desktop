@@ -7,7 +7,6 @@
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
-
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.frontController">
    <children>
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="17.0" layoutY="56.0" stroke="TRANSPARENT" strokeType="INSIDE" width="800.0" />
@@ -31,6 +30,7 @@
       </Label>
       <TextField fx:id="LoginUsernameField" editable="false" layoutX="181.0" layoutY="336.0" opacity="0.0" prefHeight="25.0" prefWidth="170.0" promptText="Username" />
       <TextField fx:id="LoginPasswordField" editable="false" layoutX="181.0" layoutY="374.0" opacity="0.0" prefHeight="25.0" prefWidth="170.0" promptText="Password" />
-      <Button fx:id="SubmitLoginBtn" layoutX="363.0" layoutY="374.0" mnemonicParsing="false" opacity="0.0" text="Login" />
+      <Button fx:id="SubmitLoginBtn" layoutX="363.0" layoutY="374.0" mnemonicParsing="false" onAction="#login" opacity="0.0" text="Login" />
+      <Label fx:id="errorField" alignment="CENTER" layoutX="329.0" layoutY="87.0" prefHeight="18.0" prefWidth="160.0" textFill="RED" />
    </children>
 </AnchorPane>
