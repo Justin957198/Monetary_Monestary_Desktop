@@ -1,0 +1,47 @@
+package com.justin957198.Entities;
+
+public class UserAccount {
+    private String type;
+    private String accNumber;
+    private double money;
+    private String accConstraints;
+
+    public UserAccount(String type, String accountNumber, double currency, String constraints) {
+        this.type = type;
+        this.accNumber = accountNumber;
+        this.money = currency;
+        this.accConstraints = constraints;
+    }
+
+    public String getType() {
+        return this.type;
+    }
+
+    public String getAccNumber() {
+        return this.accNumber;
+    }
+
+    public double getCurrentFunds() {
+        return this.money;
+    }
+
+    public String getConstraints() {
+        return this.accConstraints;
+    }
+
+    public void setType(String newType) {
+        this.type = newType;
+    }
+
+    public void setAccNumber(String number) {
+        this.accNumber = number;
+    }
+
+    public void setCurrency(double money) {
+        this.money = money;
+    }
+
+    public void setConstraints(String conts) {
+        this.accConstraints = conts;
+    }
+}

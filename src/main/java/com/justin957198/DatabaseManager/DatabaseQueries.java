@@ -1,11 +1,15 @@
 package com.justin957198.DatabaseManager;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.justin957198.Entities.BankUser;
+import com.justin957198.Entities.UserAccount;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
@@ -37,17 +41,49 @@ public class DatabaseQueries {
 
                         user = new BankUser(userString, userInfo, pin, status, email);
                     }
-                    dbResult.close();
-                    pstm.close();
-                    conn.close();
 
                 }
+                dbResult.close();
+                pstm.close();
+                conn.close();
             } catch(SQLException e) {
                 e.printStackTrace();
                 return new String[]{"Connection Error"};
             }
         }
         return new String[]{"ERROR"};
+    }
+
+    public List<UserAccount> getAccounts() throws IOException, SQLException {
+        String query = "SELECT * FROM accounts WHERE Cust_Pin = ?";
+        List<UserAccount> gottenAccounts;
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot connect to database");
+        } else {
+            try{
+                PreparedStatement pstm = conn.prepareStatement(query);
+                pstm.setInt(1, user.getCustPin());
+                ResultSet accounts = pstm.executeQuery();
+
+                gottenAccounts = new ArrayList<>();
+                while(accounts.next()) {
+                    String accType = accounts.getString("Account_Type");
+                    String accNumber = accounts.getString("Account_Number");
+                    double accMoney = accounts.getDouble("Currency_Viewer");
+                    String accConstraints = accounts.getString("Account_Information");
+
+                    gottenAccounts.add(new UserAccount(accType, accNumber, accMoney, accConstraints));
+                }
+                accounts.close();
+                pstm.close();
+                conn.close();
+            } catch(SQLException e) {
+                throw new SQLException();
+            }
+        }
+
+        return gottenAccounts;
     }
 
     public BankUser retriveUser() {

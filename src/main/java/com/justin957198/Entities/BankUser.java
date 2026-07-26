@@ -34,4 +34,24 @@ public class BankUser {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    public String getUsername() {
+        return this.username;
+    }
+
+    public String getInfo() {
+        return this.info;
+    }
+
+    public int getCustPin() {
+        return this.pin;
+    }
+
+    public String getUserStats() {
+        return this.status;
+    }
+
+    public String getEmail() {
+        return this.email;
+    }
 }

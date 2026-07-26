@@ -10,8 +10,6 @@ import java.util.Properties;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
 
-import io.github.cdimascio.dotenv.Dotenv;
-
 public abstract class SourceConnection {
 
     public static Connection getConnection() {

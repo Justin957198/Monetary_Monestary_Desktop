@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.homeController">
+   <children>
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="433.0" layoutX="-7.0" layoutY="-7.0" stroke="BLACK" strokeType="INSIDE" width="207.0" />
+      <Label layoutX="6.0" layoutY="14.0" prefHeight="35.0" prefWidth="186.0" text="Monetary Monestary" textFill="WHITE">
+         <font>
+            <Font name="System Bold" size="18.0" />
+         </font>
+      </Label>
+      <Button layoutX="44.0" layoutY="86.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="User Information" />
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="16.0" layoutX="-1.0" layoutY="52.0" stroke="TRANSPARENT" strokeType="INSIDE" width="200.0" />
+      <Button layoutX="44.0" layoutY="128.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Open Account" />
+      <Button layoutX="44.0" layoutY="168.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Transactions" />
+      <Button layoutX="44.0" layoutY="210.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Lock Account" />
+      <Button layoutX="44.0" layoutY="377.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Logout" />
+      <Line endX="-30.0" endY="202.5" layoutX="229.0" layoutY="20.0" startX="571.0000610351562" startY="202.5" />
+      <GridPane fx:id="informationGrid" gridLinesVisible="true" layoutX="199.0" layoutY="223.0" prefHeight="202.0" prefWidth="602.0">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="142.4" minWidth="10.0" prefWidth="142.4" />
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="144.79998779296875" minWidth="10.0" prefWidth="112.80000000000001" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="144.79998779296875" minWidth="10.0" prefWidth="81.99997558593753" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="256.0000122070313" minWidth="10.0" prefWidth="251.20002441406257" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints maxHeight="43.399993896484375" minHeight="10.0" prefHeight="43.399993896484375" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="133.59999389648436" minHeight="10.0" prefHeight="37.00000610351563" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="140.79999999999998" minHeight="10.0" prefHeight="36.80000000000001" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="140.79999999999998" minHeight="10.0" prefHeight="36.80000000000001" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="140.79999999999998" minHeight="10.0" prefHeight="36.80000000000001" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <Label fx:id="accTypeField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" />
+            <Label fx:id="accTypeField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="3" />
+            <Label fx:id="accTypeField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="2" />
+            <Label fx:id="accTypeField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="1" />
+            <Label fx:id="accTypeField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="4" />
+            <Label fx:id="accConstField5" alignment="CENTER" prefHeight="40.0" prefWidth="271.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+            <Label fx:id="accConstField4" alignment="CENTER" prefHeight="40.0" prefWidth="262.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+            <Label fx:id="accConstField3" alignment="CENTER" prefHeight="40.0" prefWidth="263.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+            <Label fx:id="accConstField2" alignment="CENTER" prefHeight="40.0" prefWidth="261.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+            <Label fx:id="accConstField1" alignment="CENTER" prefHeight="44.0" prefWidth="261.0" text="Label" GridPane.columnIndex="3" />
+            <Label fx:id="accMonField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+            <Label fx:id="accMonField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+            <Label fx:id="accMonField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+            <Label fx:id="accMonField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+            <Label fx:id="accMonField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" />
+            <Label fx:id="accNumField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <Label fx:id="accNumField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <Label fx:id="accNumField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Label fx:id="accNumField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label fx:id="accNumField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" />
+         </children>
+      </GridPane>
+      <Button fx:id="getAccounts" layoutX="208.0" layoutY="194.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="87.0" text="Accounts" />
+      <Button fx:id="getTransactions" layoutX="698.0" layoutY="194.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="87.0" text="Transactions" />
+   </children>
+</AnchorPane>
