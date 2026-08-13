@@ -2,12 +2,16 @@ package com.justin957198;
 
 import java.util.List;
 
+import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.UserAccount;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
 public class homeController {
+
+    private List<UserAccount> accounts;
+    private BankUser user;
 
     @FXML
     private Label accTypeField1, accTypeField2, accTypeField3, accTypeField4, accTypeField5;
@@ -22,8 +26,56 @@ public class homeController {
     Label accConstField1, accConstField2, accConstField3, accConstField4, accConstField5;
 
     @FXML
-    public void setAccountFields(List<UserAccount> accounts) {
-        accTypeField1.setText(accounts.get(0).getType());
+    Label welc_field;
+
+    @FXML
+    public void setAccountFields(List<UserAccount> accounts, BankUser user) {
+        int index = 0;
+        this.accounts = accounts;
+        this.user = user;
+        welc_field.setText("Welcome " + user.getUsername());
+        if(accounts.size() >= index+1) {
+            accTypeField1.setText(accounts.get(index).getType());
+            accNumField1.setText(accounts.get(index).getAccNumber());
+            accMonField1.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
+            accConstField1.setText(accounts.get(index).getConstraints());
+        } else {
+            return;
+        }
+        index++;
+        if(accounts.size() >= index+1) {
+            accTypeField2.setText(accounts.get(index).getType());
+            accNumField2.setText(accounts.get(index).getAccNumber());
+            accMonField2.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
+            accConstField2.setText(accounts.get(index).getConstraints());
+        } else {
+            return;
+        }
+        index++;
+        if(accounts.size() >= index+1) {
+            accTypeField3.setText(accounts.get(index).getType());
+            accNumField3.setText(accounts.get(index).getAccNumber());
+            accMonField3.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
+            accConstField3.setText(accounts.get(index).getConstraints());
+        }
+        index++;
+        if(accounts.size() >= index+1) {
+            accTypeField4.setText(accounts.get(index).getType());
+            accNumField4.setText(accounts.get(index).getAccNumber());
+            accMonField4.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
+            accConstField4.setText(accounts.get(index).getConstraints());
+        } else {
+            return;
+        }
+        index++;
+        if(accounts.size() >= index+1) {
+            accTypeField5.setText(accounts.get(index).getType());
+            accNumField5.setText(accounts.get(index).getAccNumber());
+            accMonField5.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
+            accConstField5.setText(accounts.get(index).getConstraints());
+        } else {
+            return;
+        }
     }
     
 }

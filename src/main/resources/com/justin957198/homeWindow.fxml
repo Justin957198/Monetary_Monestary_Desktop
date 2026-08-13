@@ -40,29 +40,34 @@
             <RowConstraints maxHeight="140.79999999999998" minHeight="10.0" prefHeight="36.80000000000001" vgrow="SOMETIMES" />
         </rowConstraints>
          <children>
-            <Label fx:id="accTypeField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" />
-            <Label fx:id="accTypeField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="3" />
-            <Label fx:id="accTypeField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="2" />
-            <Label fx:id="accTypeField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="1" />
-            <Label fx:id="accTypeField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.rowIndex="4" />
-            <Label fx:id="accConstField5" alignment="CENTER" prefHeight="40.0" prefWidth="271.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="4" />
-            <Label fx:id="accConstField4" alignment="CENTER" prefHeight="40.0" prefWidth="262.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="3" />
-            <Label fx:id="accConstField3" alignment="CENTER" prefHeight="40.0" prefWidth="263.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="2" />
-            <Label fx:id="accConstField2" alignment="CENTER" prefHeight="40.0" prefWidth="261.0" text="Label" GridPane.columnIndex="3" GridPane.rowIndex="1" />
-            <Label fx:id="accConstField1" alignment="CENTER" prefHeight="44.0" prefWidth="261.0" text="Label" GridPane.columnIndex="3" />
-            <Label fx:id="accMonField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="4" />
-            <Label fx:id="accMonField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="3" />
-            <Label fx:id="accMonField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-            <Label fx:id="accMonField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-            <Label fx:id="accMonField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="2" />
-            <Label fx:id="accNumField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-            <Label fx:id="accNumField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <Label fx:id="accNumField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-            <Label fx:id="accNumField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-            <Label fx:id="accNumField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="Label" GridPane.columnIndex="1" />
+            <Label fx:id="accTypeField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." />
+            <Label fx:id="accTypeField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.rowIndex="3" />
+            <Label fx:id="accTypeField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.rowIndex="2" />
+            <Label fx:id="accTypeField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.rowIndex="1" />
+            <Label fx:id="accTypeField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.rowIndex="4" />
+            <Label fx:id="accConstField5" alignment="CENTER" prefHeight="40.0" prefWidth="271.0" text="..." GridPane.columnIndex="3" GridPane.rowIndex="4" />
+            <Label fx:id="accConstField4" alignment="CENTER" prefHeight="40.0" prefWidth="262.0" text="..." GridPane.columnIndex="3" GridPane.rowIndex="3" />
+            <Label fx:id="accConstField3" alignment="CENTER" prefHeight="40.0" prefWidth="263.0" text="..." GridPane.columnIndex="3" GridPane.rowIndex="2" />
+            <Label fx:id="accConstField2" alignment="CENTER" prefHeight="40.0" prefWidth="261.0" text=",,," GridPane.columnIndex="3" GridPane.rowIndex="1" />
+            <Label fx:id="accConstField1" alignment="CENTER" prefHeight="44.0" prefWidth="261.0" text="..." GridPane.columnIndex="3" />
+            <Label fx:id="accMonField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="2" GridPane.rowIndex="4" />
+            <Label fx:id="accMonField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="2" GridPane.rowIndex="3" />
+            <Label fx:id="accMonField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="2" GridPane.rowIndex="2" />
+            <Label fx:id="accMonField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="2" GridPane.rowIndex="1" />
+            <Label fx:id="accMonField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="2" />
+            <Label fx:id="accNumField5" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <Label fx:id="accNumField4" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <Label fx:id="accNumField3" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Label fx:id="accNumField2" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label fx:id="accNumField1" alignment="CENTER" prefHeight="57.0" prefWidth="142.0" text="..." GridPane.columnIndex="1" />
          </children>
       </GridPane>
       <Button fx:id="getAccounts" layoutX="208.0" layoutY="194.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="87.0" text="Accounts" />
       <Button fx:id="getTransactions" layoutX="698.0" layoutY="194.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="87.0" text="Transactions" />
+      <Label fx:id="welc_field" layoutX="208.0" layoutY="18.0" prefHeight="52.0" prefWidth="421.0" text="...">
+         <font>
+            <Font size="30.0" />
+         </font>
+      </Label>
    </children>
 </AnchorPane>

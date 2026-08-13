@@ -26,7 +26,7 @@ public class UserAccount {
     }
 
     public String getConstraints() {
-        return this.accConstraints;
+        return this.accConstraints.replace("Minimum", "Min").replace("Overdraft", "OD").replace("Transfer_Limit", "TL");
     }
 
     public void setType(String newType) {

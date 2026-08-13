@@ -90,26 +90,30 @@ public class frontController {
         if(LoginPasswordField.getText().isBlank() || LoginUsernameField.getText().isBlank()) {
             errorField.setText("Please fill out Login");
         } else {
-            db.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("homeWindow.fxml"));
-                Parent root = loader.load();
+            String[] response = db.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
+            if(response[0].contains("ERROR")) {
+                errorField.setText(response[0].substring(6));
+            } else {
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("homeWindow.fxml"));
+                    Parent root = loader.load();
 
-                homeController home = loader.getController();
+                    homeController home = loader.getController();
 
-                home.setAccountFields(db.getAccounts());
+                    home.setAccountFields(db.getAccounts(), db.retriveUser());
 
-                stage = (Stage)((Node)event.getSource()).getScene().getWindow();
-                scene = new Scene(root);
-                stage.setScene(scene);
-                stage.show();
-                
-            } catch (IOException e) {
-                errorField.setText("Error in switching window");
-                e.printStackTrace();
-            } catch (SQLException e) {
-                errorField.setText("Error in retriving data");
-                e.printStackTrace();
+                    stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+                    scene = new Scene(root);
+                    stage.setScene(scene);
+                    stage.show();
+                    
+                } catch (IOException e) {
+                    errorField.setText("Error in switching window");
+                    e.printStackTrace();
+                } catch (SQLException e) {
+                    errorField.setText("Error in retriving data");
+                    e.printStackTrace();
+                }
             }
         }
     }

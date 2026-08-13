@@ -22,7 +22,7 @@ public class DatabaseQueries {
         String query = "SELECT * FROM customers WHERE Cust_User = ?";
         conn = SourceConnection.getConnection();
         if(conn == null) {
-            return new String[]{"Cannot Connect"};
+            return new String[]{"ERROR, Cannot Connect"};
         } else {
             try {
                 PreparedStatement pstm = conn.prepareStatement(query);
@@ -40,18 +40,21 @@ public class DatabaseQueries {
                         
 
                         user = new BankUser(userString, userInfo, pin, status, email);
+                    } else {
+                        return new String[]{"ERROR, Password Incorrect"};
                     }
 
                 }
                 dbResult.close();
                 pstm.close();
                 conn.close();
+                return new String[]{"Login Successful"};
             } catch(SQLException e) {
                 e.printStackTrace();
-                return new String[]{"Connection Error"};
+                return new String[]{"ERROR, Connection ERROR"};
             }
         }
-        return new String[]{"ERROR"};
+        //return new String[]{"ERROR, Unknown Exception"};
     }
 
     public List<UserAccount> getAccounts() throws IOException, SQLException {
