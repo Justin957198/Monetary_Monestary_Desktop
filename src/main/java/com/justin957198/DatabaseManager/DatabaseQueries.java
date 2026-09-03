@@ -92,5 +92,9 @@ public class DatabaseQueries {
     public BankUser retriveUser() {
         return this.user;
     }
+
+    public void setUser(BankUser user) {
+        this.user = user;
+    }
     
 }

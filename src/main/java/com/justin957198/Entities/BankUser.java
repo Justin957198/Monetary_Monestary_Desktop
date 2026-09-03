@@ -2,14 +2,14 @@ package com.justin957198.Entities;
 
 public class BankUser {
     private String username;
-    private String info;
+    private String[] info;
     private int pin;
     private String status;
     private String email;
 
     public BankUser(String user, String info, int pin, String status, String email) {
         this.username = user;
-        this.info = info;
+        fixInfo(info);
         this.pin = pin;
         this.status = status;
         this.email = email;
@@ -19,8 +19,10 @@ public class BankUser {
         this.username = user;
     }
 
-    public void setInfo(String info) {
-        this.info = info;
+    public void fixInfo(String info) {
+        this.info = info.split("[:,]");
+        String[] completedInfo = new String[]{this.info[1], this.info[3], this.info[5], this.info[7], this.info[9]};
+        this.info = completedInfo;
     }
 
     public void setPin(int pin) {
@@ -39,7 +41,7 @@ public class BankUser {
         return this.username;
     }
 
-    public String getInfo() {
+    public String[] getInfo() {
         return this.info;
     }
 

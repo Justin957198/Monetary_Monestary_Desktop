@@ -1,17 +1,31 @@
 package com.justin957198;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.UserAccount;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.stage.Stage;
 
 public class homeController {
 
     private List<UserAccount> accounts;
     private BankUser user;
+    private Stage stage;
+    private Scene scene;
+
+    @FXML
+    Label errorField;
 
     @FXML
     private Label accTypeField1, accTypeField2, accTypeField3, accTypeField4, accTypeField5;
@@ -27,6 +41,9 @@ public class homeController {
 
     @FXML
     Label welc_field;
+
+    @FXML
+    Button informationBTN;
 
     @FXML
     public void setAccountFields(List<UserAccount> accounts, BankUser user) {
@@ -77,5 +94,27 @@ public class homeController {
             return;
         }
     }
+
+    @FXML
+    public void goToUser(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("userWindow.fxml"));
+            Parent root = loader.load();
+
+            userController userPage = loader.getController();
+
+            userPage.importUser(user);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+    
     
 }
