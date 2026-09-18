@@ -57,6 +57,10 @@ public class frontController {
         window.close();
     }
 
+    public void outgoingMessege(String message) {
+        errorField.setText(message);
+    }
+
     @FXML
     private void getLoginForm(ActionEvent event) {
         if(!lofinFormShown) {

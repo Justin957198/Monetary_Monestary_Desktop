@@ -13,6 +13,7 @@ import com.justin957198.Entities.UserAccount;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
+// This class hoids all the database queries for retriving information / accounts / users / etc, all will be PreparedStatments due to user input, every connection should be closed after.
 public class DatabaseQueries {
 
     private Connection conn;
@@ -52,6 +53,9 @@ public class DatabaseQueries {
             } catch(SQLException e) {
                 e.printStackTrace();
                 return new String[]{"ERROR, Connection ERROR"};
+            } catch(NullPointerException e) {
+                e.printStackTrace();
+                return new String[]{"ERROR, Input fields not filled"};
             }
         }
         //return new String[]{"ERROR, Unknown Exception"};
@@ -95,6 +99,31 @@ public class DatabaseQueries {
 
     public void setUser(BankUser user) {
         this.user = user;
+    }
+
+    // this method will handle deposits, transfers, and withdraws with careful precision
+    public String manipCurrency(String[] accNumbers, String money, String action) {
+
+        return "";
+    }
+
+    // this method will be for creating a bank user
+    public String createUser() {
+
+        return "";
+    }
+
+    // this method will be used to lock a users account
+    public String flagUser(String option) {
+
+        return "";
+    }
+
+    // this method will be called after ever bank action for real time updates
+    public BankUser refresh(String username) {
+        BankUser updatedUser = null;
+
+        return updatedUser;
     }
     
 }

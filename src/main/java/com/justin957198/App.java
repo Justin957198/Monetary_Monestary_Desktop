@@ -18,7 +18,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        scene = new Scene(loadFXML("frontwindow"), 800, 425);
+        scene = new Scene(loadFXML("frontWindow"), 800, 425);
         stage.setScene(scene);
         stage.setResizable(false);
         stage.show();

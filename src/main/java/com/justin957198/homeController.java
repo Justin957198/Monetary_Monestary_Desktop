@@ -43,7 +43,7 @@ public class homeController {
     Label welc_field;
 
     @FXML
-    Button informationBTN;
+    Button informationBTN, logoutBTN;
 
     @FXML
     public void setAccountFields(List<UserAccount> accounts, BankUser user) {
@@ -104,6 +104,29 @@ public class homeController {
             userController userPage = loader.getController();
 
             userPage.importUser(user);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML 
+    public void logout(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("frontWindow.fxml"));
+            Parent root = loader.load();
+
+            frontController frontPage = loader.getController();
+
+            user = null;
+            accounts.clear();
+            frontPage.outgoingMessege("Successfully Logged Out");
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

@@ -10,6 +10,7 @@ import java.util.Properties;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
 
+// A class specifically dedicated to setting up a connection to the database using credentials from a hidden text file, connections originate from here.
 public abstract class SourceConnection {
 
     public static Connection getConnection() {

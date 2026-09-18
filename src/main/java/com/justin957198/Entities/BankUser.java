@@ -1,5 +1,6 @@
 package com.justin957198.Entities;
 
+// A class to represent a bank user entity, when a user loggs in all relavant info will be stored in an object represented below.
 public class BankUser {
     private String username;
     private String[] info;
