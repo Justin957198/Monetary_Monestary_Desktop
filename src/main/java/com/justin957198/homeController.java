@@ -2,11 +2,15 @@ package com.justin957198;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.UserAccount;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -14,43 +18,78 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 
 public class homeController {
 
     private List<UserAccount> accounts;
+    private List<String> accNumbers;
     private BankUser user;
     private Stage stage;
     private Scene scene;
+    private ToggleGroup actionGroup;
 
     @FXML
     Label errorField;
 
     @FXML
-    private Label accTypeField1, accTypeField2, accTypeField3, accTypeField4, accTypeField5;
+    private Label accTypeField1, accTypeField2, accTypeField3;
     
     @FXML
-    Label accNumField1, accNumField2, accNumField3, accNumField4, accNumField5;
+    Label accNumField1, accNumField2, accNumField3;
 
     @FXML
-    Label accMonField1, accMonField2, accMonField3, accMonField4, accMonField5;
+    Label accMonField1, accMonField2, accMonField3;
 
     @FXML
-    Label accConstField1, accConstField2, accConstField3, accConstField4, accConstField5;
+    Label accConstField1, accConstField2, accConstField3;
 
     @FXML
     Label welc_field;
 
+    @FXML 
+    ChoiceBox<String> accChoice;
+
+    @FXML 
+    TextField moneyInput;
+
     @FXML
-    Button informationBTN, logoutBTN;
+    Button informationBTN, logoutBTN, subAccBTN;
+
+    @FXML 
+    RadioButton withdrawChoice, depositChoice, transferChoice;
+
+    @FXML 
+    Rectangle innerActionBox, outerActionBox;
 
     @FXML
     public void setAccountFields(List<UserAccount> accounts, BankUser user) {
         int index = 0;
         this.accounts = accounts;
         this.user = user;
+        this.accNumbers = new ArrayList<>();
+        actionGroup = new ToggleGroup();
+        depositChoice.setToggleGroup(actionGroup);
+        withdrawChoice.setToggleGroup(actionGroup);
+        transferChoice.setToggleGroup(actionGroup);
         welc_field.setText("Welcome " + user.getUsername());
+
+        for(UserAccount acc : accounts) {
+            accNumbers.add(acc.getAccNumber());
+        }
+
+        accChoice.getItems().setAll(accNumbers);
+
+        
         if(accounts.size() >= index+1) {
             accTypeField1.setText(accounts.get(index).getType());
             accNumField1.setText(accounts.get(index).getAccNumber());
@@ -74,22 +113,6 @@ public class homeController {
             accNumField3.setText(accounts.get(index).getAccNumber());
             accMonField3.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
             accConstField3.setText(accounts.get(index).getConstraints());
-        }
-        index++;
-        if(accounts.size() >= index+1) {
-            accTypeField4.setText(accounts.get(index).getType());
-            accNumField4.setText(accounts.get(index).getAccNumber());
-            accMonField4.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
-            accConstField4.setText(accounts.get(index).getConstraints());
-        } else {
-            return;
-        }
-        index++;
-        if(accounts.size() >= index+1) {
-            accTypeField5.setText(accounts.get(index).getType());
-            accNumField5.setText(accounts.get(index).getAccNumber());
-            accMonField5.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
-            accConstField5.setText(accounts.get(index).getConstraints());
         } else {
             return;
         }
@@ -103,7 +126,7 @@ public class homeController {
 
             userController userPage = loader.getController();
 
-            userPage.importUser(user);
+            userPage.importUser(user, accounts);
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);
@@ -137,6 +160,30 @@ public class homeController {
                 errorField.setText("Error in switching window");
                 e.printStackTrace();
         }
+    }
+
+    @FXML 
+    public String accActionsForm(ActionEvent event) {
+        String[] accs = {accChoice.getValue()};
+        String action = null;
+        Toggle selectedButton = actionGroup.getSelectedToggle();
+        if(selectedButton != null) {
+            RadioButton selected = (RadioButton) selectedButton;
+            action = selected.getText();
+        }
+
+        try {
+            return DatabaseQueries.manipCurrency(accs, Double.parseDouble(moneyInput.getText()), action);
+        } catch (NumberFormatException e) {
+            errorField.setText("Error money input invalid");
+        } catch (IOException e) {
+            errorField.setText("Error in connection");
+        } catch (SQLException e) {
+            errorField.setText("Error in retriving data");
+        } catch (Exception e) {
+            errorField.setText("Error has occured");
+        }
+        return "";
     }
     
     

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
+import com.justin957198.Entities.BankUser;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -90,13 +91,21 @@ public class frontController {
 
     @FXML
     public void login(ActionEvent event) {
-        DatabaseQueries db = new DatabaseQueries();
         if(LoginPasswordField.getText().isBlank() || LoginUsernameField.getText().isBlank()) {
             errorField.setText("Please fill out Login");
         } else {
-            String[] response = db.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
-            if(response[0].contains("ERROR")) {
-                errorField.setText(response[0].substring(6));
+            BankUser user = null;
+            try {
+                user = DatabaseQueries.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
+            } catch (IOException e) {
+                errorField.setText("Could not establish connection");
+            } catch (SQLException e) {
+                errorField.setText("Error in retriving data");
+            } catch (Exception e) {
+                errorField.setText("An Error has occured");
+            }
+            if(user == null) {
+                errorField.setText("User could not be found");
             } else {
                 try {
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("homeWindow.fxml"));
@@ -104,7 +113,7 @@ public class frontController {
 
                     homeController home = loader.getController();
 
-                    home.setAccountFields(db.getAccounts(), db.retriveUser());
+                    home.setAccountFields(DatabaseQueries.getAccounts(user), user);
 
                     stage = (Stage)((Node)event.getSource()).getScene().getWindow();
                     scene = new Scene(root);

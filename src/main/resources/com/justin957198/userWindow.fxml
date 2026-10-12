@@ -25,11 +25,15 @@
             <Font size="24.0" />
          </font>
       </Label>
-      <Label fx:id="nameField" layoutX="221.0" layoutY="84.0" prefHeight="35.0" prefWidth="244.0" text="name" />
-      <Label fx:id="emailAndAddress" layoutX="221.0" layoutY="126.0" prefHeight="35.0" prefWidth="244.0" text="email / address" />
-      <Label fx:id="userStatus" layoutX="221.0" layoutY="171.0" prefHeight="35.0" prefWidth="244.0" text="Status" />
-      <Label fx:id="phoneAndDOB" layoutX="221.0" layoutY="213.0" prefHeight="35.0" prefWidth="244.0" text="phone number / DOB" />
+      <Label fx:id="nameField" layoutX="221.0" layoutY="84.0" prefHeight="35.0" prefWidth="538.0" text="name" />
+      <Label fx:id="emailAndAddress" layoutX="221.0" layoutY="126.0" prefHeight="35.0" prefWidth="538.0" text="email / address" />
+      <Label fx:id="userStatus" layoutX="221.0" layoutY="171.0" prefHeight="35.0" prefWidth="538.0" text="Status" />
+      <Label fx:id="phoneAndDOB" layoutX="221.0" layoutY="213.0" prefHeight="35.0" prefWidth="537.0" text="phone number / DOB" />
       <Button layoutX="221.0" layoutY="274.0" mnemonicParsing="false" onAction="#goHome" prefHeight="26.0" prefWidth="73.0" text="Home" />
       <Label fx:id="errorField" layoutX="383.0" layoutY="17.0" prefHeight="18.0" prefWidth="174.0" text="Label" textFill="RED" />
+      <Button layoutX="306.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Edit Info" />
+      <Button layoutX="390.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Products" />
+      <Button layoutX="572.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Button" />
+      <Button layoutX="482.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Button" />
    </children>
 </AnchorPane>

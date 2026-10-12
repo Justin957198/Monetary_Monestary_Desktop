@@ -1,10 +1,13 @@
 package com.justin957198.DatabaseManager;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,16 +17,16 @@ import com.justin957198.Entities.UserAccount;
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
 // This class hoids all the database queries for retriving information / accounts / users / etc, all will be PreparedStatments due to user input, every connection should be closed after.
-public class DatabaseQueries {
+public abstract class DatabaseQueries {
 
-    private Connection conn;
-    private BankUser user;
+    private static Connection conn;
 
-    public String[] loginRequest(String username, String password) {
+    public static BankUser loginRequest(String username, String password) throws IOException, Exception, SQLException, NullPointerException {
         String query = "SELECT * FROM customers WHERE Cust_User = ?";
         conn = SourceConnection.getConnection();
+        BankUser user = null;
         if(conn == null) {
-            return new String[]{"ERROR, Cannot Connect"};
+            throw new IOException("Error in connecting to database");
         } else {
             try {
                 PreparedStatement pstm = conn.prepareStatement(query);
@@ -40,28 +43,28 @@ public class DatabaseQueries {
                         String email = dbResult.getString("Cust_Email");
                         
 
-                        user = new BankUser(userString, userInfo, pin, status, email);
+                        user =new BankUser(userString, userInfo, pin, status, email);
                     } else {
-                        return new String[]{"ERROR, Password Incorrect"};
+                        throw new Exception("Password Incorrect");
                     }
 
                 }
                 dbResult.close();
                 pstm.close();
                 conn.close();
-                return new String[]{"Login Successful"};
+                return user;
             } catch(SQLException e) {
                 e.printStackTrace();
-                return new String[]{"ERROR, Connection ERROR"};
+                throw new SQLException("Error in retriving data");
             } catch(NullPointerException e) {
                 e.printStackTrace();
-                return new String[]{"ERROR, Input fields not filled"};
+                throw new NullPointerException("Not all fields filled");
             }
         }
         //return new String[]{"ERROR, Unknown Exception"};
     }
 
-    public List<UserAccount> getAccounts() throws IOException, SQLException {
+    public static List<UserAccount> getAccounts(BankUser user) throws IOException, SQLException {
         String query = "SELECT * FROM accounts WHERE Cust_Pin = ?";
         List<UserAccount> gottenAccounts;
         conn = SourceConnection.getConnection();
@@ -93,16 +96,64 @@ public class DatabaseQueries {
         return gottenAccounts;
     }
 
-    public BankUser retriveUser() {
-        return this.user;
-    }
-
-    public void setUser(BankUser user) {
-        this.user = user;
+    public static Double getAccount(String accNumber) throws IOException, SQLException {
+        String sqlQuery = "SELECT Currency_Viewer FROM accounts WHERE Account_Number = ?";
+        double currentMpney = 0;
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot connect to database");
+        } else {
+            try {
+            PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+            pstmt.setString(1, accNumber);
+            ResultSet rs = pstmt.executeQuery();
+            while(rs.next()) {
+                currentMpney = rs.getDouble("Currency_Viewer");
+            }
+            rs.close();
+            pstmt.close();
+            conn.close();
+        } catch(SQLException e) {
+            throw new SQLException(" Error in retriving information");
+        }
+            return currentMpney;
+        }
+        
     }
 
     // this method will handle deposits, transfers, and withdraws with careful precision
-    public String manipCurrency(String[] accNumbers, String money, String action) {
+    public static String manipCurrency(String[] accNumbers, Double money, String action) throws IOException, SQLException {
+        switch(action) {
+            case "Deposit" ->{
+                BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
+                BigDecimal additionalFunds = BigDecimal.valueOf(money);
+                conn = SourceConnection.getConnection();
+                if(conn == null) {
+                    throw new IOException("Cannot connect to database");
+                } else {
+                    String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
+                    BigDecimal finalFunds = startingFunds.add(additionalFunds);
+                    try {
+                    PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+                    pstmt.setDouble(1, finalFunds.setScale(2, RoundingMode.HALF_UP).doubleValue());
+                    pstmt.setString(2, accNumbers[0]);
+                    if(pstmt.execute()) {
+                        return "Successfully deposited " + money + " into account " + accNumbers[0] + " at time " + LocalDateTime.now();
+                    } else {
+                        return "Error deposit not completed";
+                    }
+                    } catch(SQLException e) {
+                        throw new IOException("Cannot connect to database");
+                    }
+                }
+            }
+            case "Withdraw" ->{
+
+            }
+            case "Transfer" ->{
+
+            }
+        }
 
         return "";
     }
