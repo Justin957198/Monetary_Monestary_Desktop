@@ -170,10 +170,16 @@ public class homeController {
         if(selectedButton != null) {
             RadioButton selected = (RadioButton) selectedButton;
             action = selected.getText();
+        } else {
+            errorField.setText("Please select action");
         }
 
         try {
-            return DatabaseQueries.manipCurrency(accs, Double.parseDouble(moneyInput.getText()), action);
+            String message = DatabaseQueries.manipCurrency(accs, Double.parseDouble(moneyInput.getText()), action);
+            if(message.contains("Successfully")) {
+                setAccountFields(DatabaseQueries.getAccounts(user.getCustPin()), DatabaseQueries.refreshRequest(user.getCustPin()));
+                errorField.setText(message);
+            }
         } catch (NumberFormatException e) {
             errorField.setText("Error money input invalid");
         } catch (IOException e) {

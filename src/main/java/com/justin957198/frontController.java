@@ -113,7 +113,7 @@ public class frontController {
 
                     homeController home = loader.getController();
 
-                    home.setAccountFields(DatabaseQueries.getAccounts(user), user);
+                    home.setAccountFields(DatabaseQueries.getAccounts(user.getCustPin()), user);
 
                     stage = (Stage)((Node)event.getSource()).getScene().getWindow();
                     scene = new Scene(root);

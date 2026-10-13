@@ -43,7 +43,7 @@ public abstract class DatabaseQueries {
                         String email = dbResult.getString("Cust_Email");
                         
 
-                        user =new BankUser(userString, userInfo, pin, status, email);
+                        user = new BankUser(userString, userInfo, pin, status, email);
                     } else {
                         throw new Exception("Password Incorrect");
                     }
@@ -64,7 +64,40 @@ public abstract class DatabaseQueries {
         //return new String[]{"ERROR, Unknown Exception"};
     }
 
-    public static List<UserAccount> getAccounts(BankUser user) throws IOException, SQLException {
+    // A method for fetching user records within the app after a login
+    public static BankUser refreshRequest(int pin) throws IOException, SQLException {
+        String sqlQuery = "SELECT * FROM customers WHERE Cust_Pin = ?";
+        BankUser user = null;
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot connect to database");
+        } else {
+            try {
+                String userString = "";
+                String userInfo = "";
+                String status = "";
+                String email = "";
+                PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+                pstmt.setInt(1, pin);
+                ResultSet rs = pstmt.executeQuery();
+                while(rs.next()) {
+                    userString = rs.getString("Cust_User");
+                    userInfo = rs.getString("Cust_Information");
+                    status = rs.getString("Cust_Status");
+                    email = rs.getString("Cust_Email");
+                }
+                rs.close();
+                pstmt.close();
+                conn.close();
+                return new BankUser(userString, userInfo, pin, status, email);
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in retriving data");
+            }
+        }
+    }
+
+    public static List<UserAccount> getAccounts(int pin) throws IOException, SQLException {
         String query = "SELECT * FROM accounts WHERE Cust_Pin = ?";
         List<UserAccount> gottenAccounts;
         conn = SourceConnection.getConnection();
@@ -73,7 +106,7 @@ public abstract class DatabaseQueries {
         } else {
             try{
                 PreparedStatement pstm = conn.prepareStatement(query);
-                pstm.setInt(1, user.getCustPin());
+                pstm.setInt(1, pin);
                 ResultSet accounts = pstm.executeQuery();
 
                 gottenAccounts = new ArrayList<>();
@@ -124,7 +157,7 @@ public abstract class DatabaseQueries {
     // this method will handle deposits, transfers, and withdraws with careful precision
     public static String manipCurrency(String[] accNumbers, Double money, String action) throws IOException, SQLException {
         switch(action) {
-            case "Deposit" ->{
+            case "DEPOSIT" ->{
                 BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
                 BigDecimal additionalFunds = BigDecimal.valueOf(money);
                 conn = SourceConnection.getConnection();
@@ -134,14 +167,15 @@ public abstract class DatabaseQueries {
                     String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     BigDecimal finalFunds = startingFunds.add(additionalFunds);
                     try {
-                    PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
-                    pstmt.setDouble(1, finalFunds.setScale(2, RoundingMode.HALF_UP).doubleValue());
-                    pstmt.setString(2, accNumbers[0]);
-                    if(pstmt.execute()) {
-                        return "Successfully deposited " + money + " into account " + accNumbers[0] + " at time " + LocalDateTime.now();
-                    } else {
-                        return "Error deposit not completed";
-                    }
+                        PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+                        pstmt.setDouble(1, finalFunds.setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        pstmt.setString(2, accNumbers[0]);
+                        int completed = pstmt.executeUpdate();
+                        if(completed > 0) {
+                            return "Successfully deposited " + money + " into account " + accNumbers[0] + " at time " + LocalDateTime.now();
+                        } else {
+                            return "Error deposit not completed";
+                        }
                     } catch(SQLException e) {
                         throw new IOException("Cannot connect to database");
                     }
