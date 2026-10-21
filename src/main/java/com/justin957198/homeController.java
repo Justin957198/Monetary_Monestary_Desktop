@@ -9,6 +9,8 @@ import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.UserAccount;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -37,6 +39,8 @@ public class homeController {
     private Stage stage;
     private Scene scene;
     private ToggleGroup actionGroup;
+    private boolean transferSelected = false;
+    String action = null;
 
     @FXML
     Label errorField;
@@ -57,16 +61,19 @@ public class homeController {
     Label welc_field;
 
     @FXML 
-    ChoiceBox<String> accChoice;
+    Label destLabel;
+
+    @FXML 
+    ChoiceBox<String> accChoice, destChoice;
 
     @FXML 
     TextField moneyInput;
 
     @FXML
-    Button informationBTN, logoutBTN, subAccBTN;
+    Button informationBTN, logoutBTN, subAccBTN, transBtn;
 
     @FXML 
-    RadioButton withdrawChoice, depositChoice, transferChoice;
+    RadioButton withdrawChoice, depositChoice;
 
     @FXML 
     Rectangle innerActionBox, outerActionBox;
@@ -80,7 +87,6 @@ public class homeController {
         actionGroup = new ToggleGroup();
         depositChoice.setToggleGroup(actionGroup);
         withdrawChoice.setToggleGroup(actionGroup);
-        transferChoice.setToggleGroup(actionGroup);
         welc_field.setText("Welcome " + user.getUsername());
 
         for(UserAccount acc : accounts) {
@@ -88,6 +94,7 @@ public class homeController {
         }
 
         accChoice.getItems().setAll(accNumbers);
+        destChoice.getItems().setAll(accNumbers);
 
         
         if(accounts.size() >= index+1) {
@@ -163,13 +170,40 @@ public class homeController {
     }
 
     @FXML 
+    public void revealDestAccountMenu(ActionEvent event) {
+        if(!transferSelected) {
+            destChoice.setOpacity(1);
+            destLabel.setOpacity(1);
+            destChoice.setDisable(false);
+            transferSelected = true;
+            this.action = "TRANSFER";
+            if(actionGroup.getSelectedToggle() != null) {
+                actionGroup.selectToggle(null);
+            }
+        } else {
+            destChoice.setOpacity(0);
+            destLabel.setOpacity(0);
+            destChoice.setDisable(true);
+            transferSelected = false;
+            if(actionGroup.getSelectedToggle() != null) {
+                actionGroup.selectToggle(null);
+            }
+        }
+    }
+
+    @FXML 
     public String accActionsForm(ActionEvent event) {
-        String[] accs = {accChoice.getValue()};
-        String action = null;
+        String[] accs = {accChoice.getValue(), ""};
         Toggle selectedButton = actionGroup.getSelectedToggle();
         if(selectedButton != null) {
             RadioButton selected = (RadioButton) selectedButton;
-            action = selected.getText();
+            this.action = selected.getText();
+        } else if(action.equals("TRANSFER") && accs.length > 0) {
+            accs[1] = destChoice.getValue();
+            if(accs[0].equals(accs[1])) {
+                errorField.setText("Cannot transfer to the same account");
+                return "";
+            }
         } else {
             errorField.setText("Please select action");
         }

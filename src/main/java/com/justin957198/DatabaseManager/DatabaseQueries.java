@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.justin957198.Entities.BankUser;
+import com.justin957198.Entities.Transaction;
 import com.justin957198.Entities.UserAccount;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
@@ -26,7 +27,7 @@ public abstract class DatabaseQueries {
         conn = SourceConnection.getConnection();
         BankUser user = null;
         if(conn == null) {
-            throw new IOException("Error in connecting to database");
+            throw new IOException("Cannot establish Connection");
         } else {
             try {
                 PreparedStatement pstm = conn.prepareStatement(query);
@@ -70,7 +71,7 @@ public abstract class DatabaseQueries {
         BankUser user = null;
         conn = SourceConnection.getConnection();
         if(conn == null) {
-            throw new IOException("Cannot connect to database");
+            throw new IOException("Cannot establish Connection");
         } else {
             try {
                 String userString = "";
@@ -102,7 +103,7 @@ public abstract class DatabaseQueries {
         List<UserAccount> gottenAccounts;
         conn = SourceConnection.getConnection();
         if(conn == null) {
-            throw new IOException("Cannot connect to database");
+            throw new IOException("Cannot establish Connection");
         } else {
             try{
                 PreparedStatement pstm = conn.prepareStatement(query);
@@ -134,7 +135,7 @@ public abstract class DatabaseQueries {
         double currentMpney = 0;
         conn = SourceConnection.getConnection();
         if(conn == null) {
-            throw new IOException("Cannot connect to database");
+            throw new IOException("Cannot establish Connection");
         } else {
             try {
             PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
@@ -156,13 +157,16 @@ public abstract class DatabaseQueries {
 
     // this method will handle deposits, transfers, and withdraws with careful precision
     public static String manipCurrency(String[] accNumbers, Double money, String action) throws IOException, SQLException {
+        if(money <= 0) {
+            return "Error money cannot be less than 0.01";
+        }
         switch(action) {
             case "DEPOSIT" ->{
                 BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
                 BigDecimal additionalFunds = BigDecimal.valueOf(money);
                 conn = SourceConnection.getConnection();
                 if(conn == null) {
-                    throw new IOException("Cannot connect to database");
+                    throw new IOException("Cannot establish Connection");
                 } else {
                     String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     BigDecimal finalFunds = startingFunds.add(additionalFunds);
@@ -181,19 +185,85 @@ public abstract class DatabaseQueries {
                     }
                 }
             }
-            case "Withdraw" ->{
-
+            case "WITHDRAW" ->{
+                BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
+                BigDecimal subtractingFunds = BigDecimal.valueOf(money);
+                conn = SourceConnection.getConnection();
+                if(conn == null) {
+                    throw new IOException("Cannot establish Connection");
+                } else {
+                    String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
+                    BigDecimal sumFunds = startingFunds.subtract(subtractingFunds);
+                    try {
+                        PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+                        pstmt.setDouble(1, sumFunds.setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        pstmt.setString(2, accNumbers[0]);
+                        int completed = pstmt.executeUpdate();
+                        if(completed > 0) {
+                            return "Successfully withdrawn " + money + " from " + accNumbers[0] + " at time " + LocalDateTime.now();
+                        } else {
+                            return "Error withdraw not completed";
+                        }
+                    } catch (SQLException e) {
+                        throw new SQLException("Error in sending data");
+                    }
+                }
             }
-            case "Transfer" ->{
-
+            case "TRANSFER" ->{
+                BigDecimal originFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
+                BigDecimal originDiffrence = originFunds.subtract(BigDecimal.valueOf(money));
+                BigDecimal destinationFunds = BigDecimal.valueOf(getAccount(accNumbers[1]));
+                BigDecimal destinationSum = destinationFunds.add(BigDecimal.valueOf(money));
+                conn = SourceConnection.getConnection();
+                if(conn == null) {
+                    throw new IOException("Cannot establish Connection");
+                } else {
+                    String sqlQueryOne = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?;";
+                    try {
+                        PreparedStatement pstmt = conn.prepareStatement(sqlQueryOne);
+                        pstmt.setDouble(1, originDiffrence.setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        pstmt.setString(2, accNumbers[0]);
+                        int completed = pstmt.executeUpdate();
+                        pstmt.close();
+                        PreparedStatement pstmtTwo = conn.prepareStatement(sqlQueryOne);
+                        pstmtTwo.setDouble(1, destinationSum.setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        pstmtTwo.setString(2, accNumbers[1]);
+                        completed = completed + pstmtTwo.executeUpdate();
+                        pstmtTwo.close();
+                        if(completed > 1) {
+                            return "Successfully completed transfer between account " + accNumbers[0] + " and " + accNumbers[1] + " at time " + LocalDateTime.now();
+                        } else {
+                            return "Error couldn't preform transfer on accounts " + accNumbers[0] + " and " + accNumbers[1];
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                        throw new SQLException("Error in sending data");
+                    }
+                }
             }
         }
 
         return "";
     }
 
+    public static void documentTransaction(Transaction t) {
+
+    }
+
+    public static List<Transaction> getAllTransactions() {
+        List<Transaction> gottenTransactions = null;
+
+        return gottenTransactions;
+
+    }
+
     // this method will be for creating a bank user
-    public String createUser() {
+    public static String createUser() {
+
+        return "";
+    }
+
+    public static String editUserInformation(String newInfo, String choice) {
 
         return "";
     }
