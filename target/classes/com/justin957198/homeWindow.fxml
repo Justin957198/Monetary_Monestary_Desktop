@@ -75,8 +75,10 @@
       <Button fx:id="subAccBtn" layoutX="704.0" layoutY="182.0" mnemonicParsing="false" onAction="#accActionsForm" text="Submit" />
       <RadioButton fx:id="depositChoice" layoutX="333.0" layoutY="133.0" mnemonicParsing="false" text="DEPOSIT" textFill="WHITE" />
       <RadioButton fx:id="withdrawChoice" layoutX="333.0" layoutY="185.0" mnemonicParsing="false" text="WITHDRAW" textFill="WHITE" />
-      <RadioButton fx:id="transferChoice" layoutX="333.0" layoutY="236.0" mnemonicParsing="false" text="TRANSFER" textFill="WHITE" />
-      <Button layoutX="207.0" layoutY="257.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="35.0" text="^" />
-      <Button layoutX="260.0" layoutY="257.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="35.0" text="V" />
+      <Button layoutX="200.0" layoutY="257.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="51.0" text="HI" />
+      <Button layoutX="253.0" layoutY="257.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="51.0" text="LO" />
+      <ChoiceBox fx:id="destChoice" disable="true" layoutX="435.0" layoutY="232.0" opacity="0.0" prefWidth="150.0" />
+      <Label fx:id="destLabel" layoutX="439.0" layoutY="207.0" opacity="0.0" prefHeight="18.0" prefWidth="87.0" text="Destination" textFill="WHITE" />
+      <Button fx:id="transBtn" layoutX="333.0" layoutY="232.0" mnemonicParsing="false" onAction="#revealDestAccountMenu" prefHeight="26.0" prefWidth="78.0" text="Transfer" />
    </children>
 </AnchorPane>

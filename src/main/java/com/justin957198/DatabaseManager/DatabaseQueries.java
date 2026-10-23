@@ -223,12 +223,15 @@ public abstract class DatabaseQueries {
                         PreparedStatement pstmt = conn.prepareStatement(sqlQueryOne);
                         pstmt.setDouble(1, originDiffrence.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmt.setString(2, accNumbers[0]);
-                        int completed = pstmt.executeUpdate();
-                        pstmt.close();
+//                        int completed = pstmt.executeUpdate();
+//                        pstmt.close();
                         PreparedStatement pstmtTwo = conn.prepareStatement(sqlQueryOne);
                         pstmtTwo.setDouble(1, destinationSum.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmtTwo.setString(2, accNumbers[1]);
+//                        pstmtTwo.close();
+                        int completed = pstmt.executeUpdate();
                         completed = completed + pstmtTwo.executeUpdate();
+                        pstmt.close();
                         pstmtTwo.close();
                         if(completed > 1) {
                             return "Successfully completed transfer between account " + accNumbers[0] + " and " + accNumbers[1] + " at time " + LocalDateTime.now();
@@ -263,9 +266,42 @@ public abstract class DatabaseQueries {
         return "";
     }
 
-    public static String editUserInformation(String newInfo, String choice) {
-
-        return "";
+    public static String editUserInformation(String newInfo, String choice, int pin) throws IOException, SQLException {
+        String dataKey = "";
+        switch(choice) {
+            case "Name","name":
+                dataKey = "$.Cust_Name";
+                break;
+            case "Phone Number","phone number":
+                dataKey = "$.Cust_Phone";
+                break;
+            case "Address","address":
+                dataKey = "$.Cust_Address";
+                break;
+            default:
+                return "Error no data key selected";
+        }
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            String sqlQuery = "UPDATE customers SET Cust_Information = JSON_SET(Cust_Information, ?, ?) WHERE Cust_Pin = ?;";
+            try {
+                PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+                pstmt.setString(1, dataKey);
+                pstmt.setString(2, newInfo);
+                pstmt.setInt(3, pin);
+                int completed = pstmt.executeUpdate();
+                if(completed > 0) {
+                    return "Successfully updated customer " + choice + " to " + newInfo;
+                } else {
+                    return "Error data not changed";
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
     }
 
     // this method will be used to lock a users account
