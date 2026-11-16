@@ -62,6 +62,25 @@ public class frontController {
         errorField.setText(message);
     }
 
+    @FXML 
+    public void goToCreation(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("userCreationWindow.fxml"));
+            Parent root = loader.load();
+
+            userCreationController register = loader.getController();
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+            errorField.setText("Error in switching window");
+            e.printStackTrace();
+        } 
+    }
+
     @FXML
     private void getLoginForm(ActionEvent event) {
         if(!lofinFormShown) {

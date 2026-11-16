@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +69,6 @@ public abstract class DatabaseQueries {
     // A method for fetching user records within the app after a login
     public static BankUser refreshRequest(int pin) throws IOException, SQLException {
         String sqlQuery = "SELECT * FROM customers WHERE Cust_Pin = ?";
-        BankUser user = null;
         conn = SourceConnection.getConnection();
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
@@ -96,6 +96,16 @@ public abstract class DatabaseQueries {
                 throw new SQLException("Error in retriving data");
             }
         }
+    }
+
+    public static Boolean checkUsername(String newUsername) {
+
+        return false;
+    }
+
+    public static Boolean checkUserPin(int pin) {
+
+        return false;
     }
 
     public static List<UserAccount> getAccounts(int pin) throws IOException, SQLException {
@@ -261,7 +271,34 @@ public abstract class DatabaseQueries {
     }
 
     // this method will be for creating a bank user
-    public static String createUser() {
+    public static String createUser(String[] registerInfo, String user, String pass, String email) throws IOException, SQLException {
+//        String exampleQuery = "INSERT INTO Customers (Cust_User, Cust_Password, Cust_Information, Cust_pin, Cust_Account_Type, Cust_status, Cust_Email, Cust_Creation_Date)" +
+//                "VALUES ('" + user + "', '" + password + "', (JSON_OBJECT('Cust_Identification_Token','" + custInformation[4] + "', 'Cust_Phone', '" + custInformation[3] + "', 'Cust_Birthday', '" + custInformation[2] + "', 'Cust_Gender', " +
+//                "'" + custInformation[5] + "', 'Cust_Name', '" + custInformation[0] + "', 'Cust_Address', '" + custInformation[1] + "')), " + randomPin + ", '" + accountType + "', 'Unlocked', '" + userEmail + "', '" + getDate() + "')";
+        LocalDate currentDate = LocalDate.now();
+        String createUser = "INSERT INTO Customers (Cust_User, Cust_Password, Cust_Information, Cust_pin, Cust_Account_Type, Cust_status, Cust_Email, Cust_Creation_Date) VALUES " 
+        + " (?,?, (JSON_OBJECT('Cust_Identification_Token', ?, 'Cust_Phone', ?, 'Cust_Birthday', ?, 'Cust_Gender', ?, 'Cust_Name', ?, 'Cust_Address', ?)), ?, 'Personal', 'Unlocked', ?, ?)";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                PreparedStatement pstmt = conn.prepareStatement(createUser);
+                pstmt.setString(1, user);
+                pstmt.setString(2, BCrypt.withDefaults().hashToString(12, pass.toCharArray()));
+                pstmt.setString(3, registerInfo[4]);
+                pstmt.setString(4, registerInfo[2]);
+                pstmt.setString(5, registerInfo[3]);
+                pstmt.setString(6, registerInfo[4]);
+                pstmt.setString(7, registerInfo[0]);
+                pstmt.setString(8, registerInfo[1]);
+
+                
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
 
         return "";
     }
