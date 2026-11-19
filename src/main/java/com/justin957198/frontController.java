@@ -88,8 +88,10 @@ public class frontController {
             LoginLabel.setOpacity(1);
             LoginUsernameField.setOpacity(1);
             LoginUsernameField.setEditable(true);
+            LoginUsernameField.setDisable(false);
             LoginPasswordField.setOpacity(1);
             LoginPasswordField.setEditable(true);
+            LoginPasswordField.setDisable(false);
             SubmitLoginBtn.setOpacity(1);
             lofinFormShown = true;
             SubmitLoginBtn.setDisable(false);
@@ -98,9 +100,11 @@ public class frontController {
             LoginLabel.setOpacity(0);
             LoginUsernameField.setOpacity(0);
             LoginUsernameField.setEditable(false);
+            LoginUsernameField.setDisable(true);
             LoginUsernameField.clear();
             LoginPasswordField.setOpacity(0);
             LoginPasswordField.setEditable(false);
+            LoginPasswordField.setDisable(true);
             LoginPasswordField.clear();
             SubmitLoginBtn.setOpacity(0);
             lofinFormShown = false;

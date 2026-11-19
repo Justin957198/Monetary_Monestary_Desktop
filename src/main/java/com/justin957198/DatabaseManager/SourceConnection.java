@@ -16,7 +16,7 @@ public abstract class SourceConnection {
     public static Connection getConnection() {
         Properties env = new Properties();
         MysqlDataSource data;
-        try (FileInputStream input = new FileInputStream("mm_desktop/db_credentials.txt")){
+        try (FileInputStream input = new FileInputStream("db_credentials.txt")){
             env.load(input);
             data = new MysqlDataSource();
             data.setURL(env.getProperty("DATABASE_URL"));

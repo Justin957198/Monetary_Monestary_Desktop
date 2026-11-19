@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.Transaction;
@@ -98,14 +99,76 @@ public abstract class DatabaseQueries {
         }
     }
 
-    public static Boolean checkUsername(String newUsername) {
+    public static Boolean checkUsername(String newUsername) throws IOException, SQLException {
+        String query = "SELECT Cust_User FROM customers";
+        Boolean isUsed = false;
+        List<String> usedUsernames = new ArrayList<>();
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                ResultSet usernames = pstmt.executeQuery();
+                while(usernames.next()) {
+                    usedUsernames.add(usernames.getString(1));
+                }
+                for(String users : usedUsernames) {
+                    if(users.equals(newUsername)) {
+                        isUsed = true;
+                    } else {
+                        usernames.close();
+                        pstmt.close();
+                        conn.close();
+                        return isUsed;
+                    }
+                }
+                usernames.close();
+                pstmt.close();
+                conn.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in retriving data");
+            }
+        }
 
-        return false;
+        return isUsed;
     }
 
-    public static Boolean checkUserPin(int pin) {
+    public static Boolean checkUserPin(int newPin) throws IOException, SQLException {
+        String query = "SELECT Cust_Pin FROM customers";
+        Boolean isUsed = false;
+        List<Integer> usedPins = new ArrayList<>();
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                ResultSet pins = pstmt.executeQuery();
+                while(pins.next()) {
+                    usedPins.add(pins.getInt(1));
+                }
+                for(int pin : usedPins) {
+                    if(pin == newPin) {
+                        isUsed = true;
+                    } else {
+                        pins.close();
+                        pstmt.close();
+                        conn.close();
+                        return isUsed;
+                    }
+                }
+                pins.close();
+                pstmt.close();
+                conn.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in retriving data");
+            }
+        }
 
-        return false;
+        return isUsed;
     }
 
     public static List<UserAccount> getAccounts(int pin) throws IOException, SQLException {
@@ -276,8 +339,19 @@ public abstract class DatabaseQueries {
 //                "VALUES ('" + user + "', '" + password + "', (JSON_OBJECT('Cust_Identification_Token','" + custInformation[4] + "', 'Cust_Phone', '" + custInformation[3] + "', 'Cust_Birthday', '" + custInformation[2] + "', 'Cust_Gender', " +
 //                "'" + custInformation[5] + "', 'Cust_Name', '" + custInformation[0] + "', 'Cust_Address', '" + custInformation[1] + "')), " + randomPin + ", '" + accountType + "', 'Unlocked', '" + userEmail + "', '" + getDate() + "')";
         LocalDate currentDate = LocalDate.now();
+        Random ran = new Random();
+        Boolean pinGenerated = false;
+        int newPin = 0;
+        while(!pinGenerated) {
+            newPin = ran.nextInt(9999);
+            if(DatabaseQueries.checkUserPin(newPin)) {
+
+            } else {
+                pinGenerated = true;
+            }
+        }
         String createUser = "INSERT INTO Customers (Cust_User, Cust_Password, Cust_Information, Cust_pin, Cust_Account_Type, Cust_status, Cust_Email, Cust_Creation_Date) VALUES " 
-        + " (?,?, (JSON_OBJECT('Cust_Identification_Token', ?, 'Cust_Phone', ?, 'Cust_Birthday', ?, 'Cust_Gender', ?, 'Cust_Name', ?, 'Cust_Address', ?)), ?, 'Personal', 'Unlocked', ?, ?)";
+        + " (?,?, (JSON_OBJECT('Cust_Identification_Token', ?, 'Cust_Phone', ?, 'Cust_Birthday', ?, 'Cust_Gender', ?, 'Cust_Name', ?, 'Cust_Address', ?)), ?, 'BASIC', 'UNLOCKED', ?, '" + currentDate + "')";
         conn = SourceConnection.getConnection();
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
@@ -289,18 +363,26 @@ public abstract class DatabaseQueries {
                 pstmt.setString(3, registerInfo[4]);
                 pstmt.setString(4, registerInfo[2]);
                 pstmt.setString(5, registerInfo[3]);
-                pstmt.setString(6, registerInfo[4]);
+                pstmt.setString(6, registerInfo[5]);
                 pstmt.setString(7, registerInfo[0]);
                 pstmt.setString(8, registerInfo[1]);
+                pstmt.setInt(9, newPin);
+                pstmt.setString(10, email);
 
+                int completed = pstmt.executeUpdate();
+                pstmt.close();
+                conn.close();
+                if(completed == 1) {
+                    return "User created Successfully";
+                } else {
+                    return "Error in creating user";
+                }
                 
             } catch (SQLException e) {
                 e.printStackTrace();
                 throw new SQLException("Error in sending data");
             }
         }
-
-        return "";
     }
 
     public static String editUserInformation(String newInfo, String choice, int pin) throws IOException, SQLException {
