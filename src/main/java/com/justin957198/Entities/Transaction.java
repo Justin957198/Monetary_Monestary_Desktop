@@ -1,6 +1,7 @@
 package com.justin957198.Entities;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Transaction {
     
@@ -16,6 +17,19 @@ public class Transaction {
         this.transactionAmount = money;
         this.originAccount = account;
         this.transactionStatus = "Completed";
+    }
+
+    public Transaction(String date, String type, double money, String account, String status) {
+        this.transactionDate = convertStringDate(date);
+        this.transactionType = type;
+        this.transactionAmount = money;
+        this.originAccount = account;
+        this.transactionStatus = status;
+    }
+
+    public LocalDateTime convertStringDate(String date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return LocalDateTime.parse(date, formatter);
     }
 
     public LocalDateTime getDateTime() {
@@ -48,5 +62,9 @@ public class Transaction {
 
     public void setAccount(String newAccount) {
         this.originAccount = newAccount;
+    }
+
+    public String toString() {
+        return "Date: " + this.transactionDate + " Type: " + this.transactionType + " Amount: " + this.transactionAmount + " Status: " + this.transactionStatus + " From: " + this.originAccount;
     }
 }
