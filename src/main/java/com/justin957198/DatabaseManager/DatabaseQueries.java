@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.TreeMap;
 
 import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.Transaction;
@@ -23,6 +24,7 @@ import at.favre.lib.crypto.bcrypt.BCrypt;
 public abstract class DatabaseQueries {
 
     private static Connection conn;
+    static Random ran = new Random();
 
     public static BankUser loginRequest(String username, String password) throws IOException, Exception, SQLException, NullPointerException {
         String query = "SELECT * FROM customers WHERE Cust_User = ?";
@@ -135,8 +137,8 @@ public abstract class DatabaseQueries {
         return isUsed;
     }
 
-    public static Boolean checkUserPin(int newPin) throws IOException, SQLException {
-        String query = "SELECT Cust_Pin FROM customers";
+    public static Boolean checkUserPin(int newPin, String table) throws IOException, SQLException {
+        String query = "SELECT Cust_Pin FROM " + table + "";
         Boolean isUsed = false;
         List<Integer> usedPins = new ArrayList<>();
         conn = SourceConnection.getConnection();
@@ -171,6 +173,63 @@ public abstract class DatabaseQueries {
         return isUsed;
     }
 
+    public static String createCheckingOrSavingsAccount(String accType, int custPin, TreeMap<String, String> constraints) throws IOException, SQLException {
+        LocalDate creationDate = LocalDate.now();
+        String completeAccountNumber = "";
+        Boolean pinGenerated = false;
+        int newAccPin = 0;
+        do {
+            int firstHalfNumber = ran.nextInt(999999);
+            int secondHalfNumber = ran.nextInt(999999);
+            completeAccountNumber = Integer.toString(firstHalfNumber) + Integer.toString(secondHalfNumber);
+        } while(completeAccountNumber.length() < 12);
+        while(!pinGenerated) {
+            newAccPin = ran.nextInt(9999);
+            if(DatabaseQueries.checkUserPin(newAccPin, "accounts")) {
+
+            } else {
+                pinGenerated = true;
+            }
+        }
+        String query = "INSERT INTO accounts (Account_Type, Cust_Pin, Account_Number, Routing_Number, Currency_Viewer, Account_Pin, Account_Information, Account_Status, Account_Creation_Date) VALUES (?, ?, ?, '763495627', 0.00, ?, (JSON_OBJECT('Minimum', ?, 'Overdraft', ?, 'Transfer_Limit', ? )), 'UNLOCKED','" + creationDate + "')";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                pstmt.setString(1, accType);
+                pstmt.setInt(2, custPin);
+                pstmt.setString(3, completeAccountNumber);
+                pstmt.setInt(4, newAccPin);
+                pstmt.setDouble(5, Double.parseDouble(constraints.get("Minimum")));
+                pstmt.setString(6, constraints.get("Overdraft"));
+                pstmt.setDouble(7, Double.parseDouble(constraints.get("Transfer Limit")));
+                int completed = pstmt.executeUpdate();
+                pstmt.close();
+                conn.close();
+                if(completed > 0) {
+                    return "Successfully opened account " + accType + " with account number " + completeAccountNumber;
+                } else {
+                    return "Error in creation account";
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException();
+            }
+        }
+    }
+
+    public static String closeAccount(String accNumber) {
+
+        return "";
+    }
+
+    public static String manipAccount(String accNumber, String choice, String newInfo) {
+
+        return "";
+    }
+
     public static List<UserAccount> getAccounts(int pin) throws IOException, SQLException {
         String query = "SELECT * FROM accounts WHERE Cust_Pin = ?";
         List<UserAccount> gottenAccounts;
@@ -195,7 +254,7 @@ public abstract class DatabaseQueries {
                 accounts.close();
                 pstm.close();
                 conn.close();
-            } catch(SQLException e) {
+            } catch (SQLException e) {
                 throw new SQLException();
             }
         }
@@ -249,6 +308,7 @@ public abstract class DatabaseQueries {
                         pstmt.setString(2, accNumbers[0]);
                         int completed = pstmt.executeUpdate();
                         if(completed > 0) {
+                            documentTransaction(new Transaction(action, money, accNumbers[0]));
                             return "Successfully deposited " + money + " into account " + accNumbers[0] + " at time " + LocalDateTime.now();
                         } else {
                             return "Error deposit not completed";
@@ -273,6 +333,7 @@ public abstract class DatabaseQueries {
                         pstmt.setString(2, accNumbers[0]);
                         int completed = pstmt.executeUpdate();
                         if(completed > 0) {
+                            documentTransaction(new Transaction(action, money, accNumbers[0]));
                             return "Successfully withdrawn " + money + " from " + accNumbers[0] + " at time " + LocalDateTime.now();
                         } else {
                             return "Error withdraw not completed";
@@ -291,7 +352,7 @@ public abstract class DatabaseQueries {
                 if(conn == null) {
                     throw new IOException("Cannot establish Connection");
                 } else {
-                    String sqlQueryOne = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?;";
+                    String sqlQueryOne = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     try {
                         PreparedStatement pstmt = conn.prepareStatement(sqlQueryOne);
                         pstmt.setDouble(1, originDiffrence.setScale(2, RoundingMode.HALF_UP).doubleValue());
@@ -322,29 +383,74 @@ public abstract class DatabaseQueries {
         return "";
     }
 
-    public static void documentTransaction(Transaction t) {
+    public static void documentTransaction(Transaction t) throws IOException, SQLException {
+        String query = "INSERT INTO transactions (Transaction_Date, Transaction_Type, Transaction_Amount, Transaction_Account, Transaction_Status) VALUES (?, ?, ?, ?, ?)";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                int completed = pstmt.executeUpdate();
+                if(completed == 1) {
 
+                } else {
+                    throw new SQLException("Error in documenting transaction");
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
     }
 
-    public static List<Transaction> getAllTransactions() {
-        List<Transaction> gottenTransactions = null;
+    public static List<Transaction> getAllTransactions(List<String> accNumbers) throws IOException, SQLException {
+        List<Transaction> gottenTransactions = new ArrayList<>();
+        String query = "SELECT * FROM transactions WHERE Transaction_Account = ?";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            for(String accNum : accNumbers) {
+                try {
+                    PreparedStatement pstmt = conn.prepareStatement(query);
+                    pstmt.setString(1, accNum);
+                    ResultSet transactions = pstmt.executeQuery();
+                    Transaction t;
+                    String date = null; 
+                    String type = null; 
+                    double amount = 0; 
+                    String origin = null;
+                    String status = null;
+                    while(transactions.next()) {
+                        date = transactions.getString("Transaction_Date");
+                        type = transactions.getString("Transaction_Type");
+                        amount = transactions.getDouble("Transaction_Amount");
+                        origin = transactions.getString("Transaction_Account");
+                        status = transactions.getString("Transaction_Status");
 
+                        t = new Transaction(date, type, amount, origin, status);
+                        gottenTransactions.add(t);
+                    }
+                    transactions.close();
+                    pstmt.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                    throw new SQLException("Error in sending data");
+                }
+            }
+        }
         return gottenTransactions;
-
     }
 
     // this method will be for creating a bank user
     public static String createUser(String[] registerInfo, String user, String pass, String email) throws IOException, SQLException {
-//        String exampleQuery = "INSERT INTO Customers (Cust_User, Cust_Password, Cust_Information, Cust_pin, Cust_Account_Type, Cust_status, Cust_Email, Cust_Creation_Date)" +
-//                "VALUES ('" + user + "', '" + password + "', (JSON_OBJECT('Cust_Identification_Token','" + custInformation[4] + "', 'Cust_Phone', '" + custInformation[3] + "', 'Cust_Birthday', '" + custInformation[2] + "', 'Cust_Gender', " +
-//                "'" + custInformation[5] + "', 'Cust_Name', '" + custInformation[0] + "', 'Cust_Address', '" + custInformation[1] + "')), " + randomPin + ", '" + accountType + "', 'Unlocked', '" + userEmail + "', '" + getDate() + "')";
         LocalDate currentDate = LocalDate.now();
-        Random ran = new Random();
         Boolean pinGenerated = false;
         int newPin = 0;
         while(!pinGenerated) {
             newPin = ran.nextInt(9999);
-            if(DatabaseQueries.checkUserPin(newPin)) {
+            if(DatabaseQueries.checkUserPin(newPin, "customers")) {
 
             } else {
                 pinGenerated = true;
