@@ -41,6 +41,7 @@ public class homeController {
     private ToggleGroup actionGroup;
     private boolean transferSelected = false;
     String action = null;
+    int index = 0;
 
     @FXML
     Label errorField;
@@ -70,7 +71,7 @@ public class homeController {
     TextField moneyInput;
 
     @FXML
-    Button informationBTN, logoutBTN, subAccBTN, transBtn;
+    Button informationBTN, logoutBTN, subAccBTN, transBtn, transaBtn, moveUpBtn, moveDownBtn;
 
     @FXML 
     RadioButton withdrawChoice, depositChoice;
@@ -80,7 +81,6 @@ public class homeController {
 
     @FXML
     public void setAccountFields(List<UserAccount> accounts, BankUser user) {
-        int index = 0;
         this.accounts = accounts;
         this.user = user;
         this.accNumbers = new ArrayList<>();
@@ -97,7 +97,7 @@ public class homeController {
         destChoice.getItems().setAll(accNumbers);
 
         
-        if(accounts.size() >= index+1) {
+        if(accounts.size() >= index) {
             accTypeField1.setText(accounts.get(index).getType());
             accNumField1.setText(accounts.get(index).getAccNumber());
             accMonField1.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
@@ -106,7 +106,7 @@ public class homeController {
             return;
         }
         index++;
-        if(accounts.size() >= index+1) {
+        if(accounts.size() >= index) {
             accTypeField2.setText(accounts.get(index).getType());
             accNumField2.setText(accounts.get(index).getAccNumber());
             accMonField2.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
@@ -115,13 +115,29 @@ public class homeController {
             return;
         }
         index++;
-        if(accounts.size() >= index+1) {
+        if(accounts.size() >= index) {
             accTypeField3.setText(accounts.get(index).getType());
             accNumField3.setText(accounts.get(index).getAccNumber());
             accMonField3.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
             accConstField3.setText(accounts.get(index).getConstraints());
         } else {
             return;
+        }
+    }
+
+    @FXML 
+    public void moveUpList(ActionEvent event) {
+        if(index >= 0) {
+            index--;
+            setAccountFields(accounts, user);
+        }
+    }
+
+    @FXML 
+    public void moveDownList(ActionEvent event) {
+        if(index < accounts.size()-3) {
+            index++;
+            setAccountFields(accounts, user);
         }
     }
 
@@ -134,6 +150,48 @@ public class homeController {
             userController userPage = loader.getController();
 
             userPage.importUser(user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML 
+    public void goToHistory(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("historyViewerWindow.fxml"));
+            Parent root = loader.load();
+
+            historyViewerController historyViwer = loader.getController();
+
+            historyViwer.importAccNumbersAndBills(accNumbers, user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML 
+    public void goToAccManip(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("accountManipWindow.fxml"));
+            Parent root = loader.load();
+
+            accountManipController accManip = loader.getController();
+
+            accManip.importData(user, accounts);
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

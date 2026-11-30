@@ -44,4 +44,8 @@ public class UserAccount {
     public void setConstraints(String conts) {
         this.accConstraints = conts;
     }
+
+    public String toString() {
+        return "Account: " + this.type + " account number: " + this.accNumber + " Current funds: " + this.money + " Account limits: " + getConstraints();
+    }
 }
