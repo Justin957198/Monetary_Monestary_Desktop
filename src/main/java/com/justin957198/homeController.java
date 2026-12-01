@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.Entities.BankUser;
@@ -23,6 +24,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
@@ -40,26 +42,21 @@ public class homeController {
     private Scene scene;
     private ToggleGroup actionGroup;
     private boolean transferSelected = false;
+    private boolean actionsRevealed = false;
     String action = null;
     int index = 0;
 
     @FXML
     Label errorField;
 
-    @FXML
-    private Label accTypeField1, accTypeField2, accTypeField3;
-    
-    @FXML
-    Label accNumField1, accNumField2, accNumField3;
-
-    @FXML
-    Label accMonField1, accMonField2, accMonField3;
-
-    @FXML
-    Label accConstField1, accConstField2, accConstField3;
+    @FXML 
+    ListView<String> accDash;
 
     @FXML
     Label welc_field;
+
+    @FXML 
+    Label accChoiceLabel, accChoiceNum, accChoiceAmount, accChoiceConfirm;
 
     @FXML 
     Label destLabel;
@@ -71,7 +68,7 @@ public class homeController {
     TextField moneyInput;
 
     @FXML
-    Button informationBTN, logoutBTN, subAccBTN, transBtn, transaBtn, moveUpBtn, moveDownBtn;
+    Button informationBTN, logoutBTN, subAccBtn, transBtn, transaBtn, moveUpBtn, moveDownBtn, docBill;
 
     @FXML 
     RadioButton withdrawChoice, depositChoice;
@@ -88,6 +85,15 @@ public class homeController {
         depositChoice.setToggleGroup(actionGroup);
         withdrawChoice.setToggleGroup(actionGroup);
         welc_field.setText("Welcome " + user.getUsername());
+        try {
+            accDash.setItems(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(UserAccount::toStringLight).collect(Collectors.toList())));
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (SQLException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
 
         for(UserAccount acc : accounts) {
             accNumbers.add(acc.getAccNumber());
@@ -96,38 +102,12 @@ public class homeController {
         accChoice.getItems().setAll(accNumbers);
         destChoice.getItems().setAll(accNumbers);
 
-        
-        if(accounts.size() >= index) {
-            accTypeField1.setText(accounts.get(index).getType());
-            accNumField1.setText(accounts.get(index).getAccNumber());
-            accMonField1.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
-            accConstField1.setText(accounts.get(index).getConstraints());
-        } else {
-            return;
-        }
-        index++;
-        if(accounts.size() >= index) {
-            accTypeField2.setText(accounts.get(index).getType());
-            accNumField2.setText(accounts.get(index).getAccNumber());
-            accMonField2.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
-            accConstField2.setText(accounts.get(index).getConstraints());
-        } else {
-            return;
-        }
-        index++;
-        if(accounts.size() >= index) {
-            accTypeField3.setText(accounts.get(index).getType());
-            accNumField3.setText(accounts.get(index).getAccNumber());
-            accMonField3.setText(String.valueOf(accounts.get(index).getCurrentFunds()) + " $");
-            accConstField3.setText(accounts.get(index).getConstraints());
-        } else {
-            return;
-        }
+
     }
 
     @FXML 
     public void moveUpList(ActionEvent event) {
-        if(index >= 0) {
+        if(index >= 0 && accounts.size() > 3) {
             index--;
             setAccountFields(accounts, user);
         }
@@ -135,9 +115,57 @@ public class homeController {
 
     @FXML 
     public void moveDownList(ActionEvent event) {
-        if(index < accounts.size()-3) {
+        if(index < accounts.size()-3 && accounts.size() > 3) {
             index++;
             setAccountFields(accounts, user);
+        }
+    }
+
+    @FXML 
+    public void revealActionsMenu(ActionEvent event) {
+        if(!actionsRevealed) {
+            //outerActionBox.setOpacity(1);
+            innerActionBox.setOpacity(1);
+            accChoiceLabel.setOpacity(1);
+            accChoiceNum.setOpacity(1);
+            accChoiceAmount.setOpacity(1);
+            accChoiceConfirm.setOpacity(1);
+            depositChoice.setDisable(false);
+            depositChoice.setOpacity(1);
+            withdrawChoice.setDisable(false);
+            withdrawChoice.setOpacity(1);
+            accChoice.setDisable(false);
+            accChoice.setOpacity(1);
+            moneyInput.setDisable(false);
+            moneyInput.setOpacity(1);
+            subAccBtn.setDisable(false);
+            subAccBtn.setOpacity(1);
+            transBtn.setDisable(false);
+            transBtn.setOpacity(1);
+            actionsRevealed = true;
+        } else {
+            //outerActionBox.setOpacity(0);
+            innerActionBox.setOpacity(0);
+            accChoiceLabel.setOpacity(0);
+            accChoiceNum.setOpacity(0);
+            accChoiceAmount.setOpacity(0);
+            accChoiceConfirm.setOpacity(0);
+            depositChoice.setDisable(true);
+            depositChoice.setOpacity(0);
+            withdrawChoice.setDisable(true);
+            withdrawChoice.setOpacity(0);
+            accChoice.setDisable(true);
+            accChoice.setOpacity(0);
+            moneyInput.setDisable(true);
+            moneyInput.setOpacity(0);
+            subAccBtn.setDisable(true);
+            subAccBtn.setOpacity(0);
+            transBtn.setDisable(true);
+            transBtn.setOpacity(0);
+            destChoice.setOpacity(0);
+            destChoice.setDisable(true);
+
+            actionsRevealed = false;
         }
     }
 
@@ -247,6 +275,11 @@ public class homeController {
                 actionGroup.selectToggle(null);
             }
         }
+    }
+
+    @FXML 
+    public void revealBillForm() {
+
     }
 
     @FXML 

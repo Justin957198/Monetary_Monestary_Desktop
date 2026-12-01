@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.Entities.BankUser;
@@ -36,18 +37,19 @@ public class accountManipController {
     private List<UserAccount> accounts;
     private ToggleGroup accTypeChoice;
     private boolean formRevealed = false;
+    private boolean delFormRevealed = false;
 
     @FXML 
-    Button homeBtn, userInfoBtn, transBtn, lockBtn, logoutBtn, openAccBtn, closeAccBtn, editAccBtn, lockIndivAccBtn, accSubmitBtn;
+    Button homeBtn, userInfoBtn, transBtn, lockBtn, logoutBtn, openAccBtn, closeAccBtn, editAccBtn, lockIndivAccBtn, accSubmitBtn, deleteBtn;
 
     @FXML 
-    Label errorField, confirmationField, formTitle, minLabel, overLabel, trasferLabel;
+    Label errorField, confirmationField, formTitle, minLabel, overLabel, trasferLabel, deleteAccLabel;
 
     @FXML 
     RadioButton checkingRadio, savingsRadio;
 
     @FXML 
-    TextField minInput, transInput;
+    TextField minInput, transInput, deleteAccField;
 
     @FXML 
     ChoiceBox<String> overChoice;
@@ -56,7 +58,7 @@ public class accountManipController {
     ListView<String> accView;
 
     @FXML 
-    Rectangle formBorder, formBackground;
+    Rectangle formBorder, formBackground, deleteBox;
 
 
 
@@ -70,7 +72,7 @@ public class accountManipController {
         overChoice.getItems().add("NO");
         overChoice.getItems().add("YES");
         try {
-            accView.setItems(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).toList()));
+            accView.setItems(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).collect(Collectors.toList())));
         } catch (IOException e) {
                 errorField.setText("Error in connection");
         } catch (SQLException e) {
@@ -122,6 +124,27 @@ public class accountManipController {
     }
 
     @FXML 
+    public void revealAccDelMenu(ActionEvent even) {
+        if(!delFormRevealed) {
+            deleteBox.setOpacity(1);
+            deleteAccLabel.setOpacity(1);
+            deleteAccField.setOpacity(1);
+            deleteAccField.setDisable(false);
+            deleteBtn.setOpacity(1);
+            deleteBtn.setDisable(false);
+            delFormRevealed = true;
+        } else {
+            deleteBox.setOpacity(0);
+            deleteAccLabel.setOpacity(0);
+            deleteAccField.setOpacity(0);
+            deleteAccField.setDisable(true);
+            deleteBtn.setOpacity(0);
+            deleteBtn.setDisable(true);
+            delFormRevealed = false;
+        }
+    }
+
+    @FXML 
     public String openAccount(ActionEvent event) {
         Toggle selectedType = accTypeChoice.getSelectedToggle();
         TreeMap<String, String> constraints = new TreeMap<>();
@@ -150,7 +173,7 @@ public class accountManipController {
             try {
                 String message = DatabaseQueries.createCheckingOrSavingsAccount(accountType, user.getCustPin(), constraints);
 //                accView.getItems().clear();
-                accView.getItems().setAll(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).toList()));
+                accView.getItems().setAll(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).collect(Collectors.toList())));
                 if(message.contains("Error")) {
                     errorField.setText(message);
                     return "";
@@ -170,9 +193,19 @@ public class accountManipController {
     }
 
     @FXML 
-    public String closeAccount(ActionEvent event) {
+    public void closeAccount(ActionEvent event) {
 
-        return "";
+        try {
+            String message = DatabaseQueries.closeAccount(deleteAccField.getText());
+            errorField.setText(message);
+            accView.getItems().setAll(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).collect(Collectors.toList())));
+        } catch (SQLException e) {
+            errorField.setText("Error in deleting data");
+            e.printStackTrace();
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
 
     @FXML 
@@ -196,7 +229,12 @@ public class accountManipController {
 
             homeController home = loader.getController();
 
-            home.setAccountFields(accounts, user);
+            try {
+                home.setAccountFields(DatabaseQueries.getAccounts(user.getCustPin()), user);
+            } catch (SQLException e) {
+                errorField.setText("Error in retriving new data");
+                e.printStackTrace();
+            }
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

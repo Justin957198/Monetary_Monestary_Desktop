@@ -21,7 +21,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         try {
-            databaseStartup.migrate();
+            //databaseStartup.migrate();
         } catch (Exception e) {
             e.printStackTrace();
         }

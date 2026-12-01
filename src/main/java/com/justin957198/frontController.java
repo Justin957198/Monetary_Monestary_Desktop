@@ -1,9 +1,15 @@
 package com.justin957198;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Objects;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
+import com.justin957198.DatabaseManager.databaseStartup;
 import com.justin957198.Entities.BankUser;
 
 import javafx.event.ActionEvent;
@@ -30,15 +36,16 @@ public class frontController {
     private Button RegUserBtn;
 
     @FXML
-    private Button ExitBtn;
+    private Button ExitBtn, databaseSetupBtn, createDB;
 
     private boolean lofinFormShown = false;
+    private boolean databaseFormShown = false;
     
     @FXML
-    private Rectangle LoginBase;
+    private Rectangle LoginBase, dataFormBox;
     
     @FXML
-    private Label LoginLabel;
+    private Label LoginLabel, dataFormTitle, urlLabel, userLabel, passLabel;
 
     @FXML
     private TextField LoginUsernameField;
@@ -46,8 +53,11 @@ public class frontController {
     @FXML
     private TextField LoginPasswordField;
 
+    @FXML 
+    private TextField urlField, userField, passwordField;
+
     @FXML
-    private Button SubmitLoginBtn;
+    private Button SubmitLoginBtn, testConnectBtn;
 
     @FXML
     private Label errorField;
@@ -60,6 +70,44 @@ public class frontController {
 
     public void outgoingMessege(String message) {
         errorField.setText(message);
+    }
+
+    @FXML 
+    public void setUpDatabase(ActionEvent event) {
+        TextField[] inputs ={urlField, userField, passwordField};
+        for(TextField input : inputs) {
+            if(input.getText().isBlank()) {
+                errorField.setText("Please fill in all database fields url, user, password");
+                return;
+            }
+        }
+
+        String file = "db_credentials.txt";
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            writer.write("DATABASE_URL=" + urlField.getText());
+            writer.newLine();
+            writer.write("DATABASE_USER=" + userField.getText());
+            writer.newLine();
+            writer.write("DATABASE_PASS=" + passwordField.getText());
+            writer.newLine();
+        } catch (IOException e) {
+            errorField.setText("Error in writing to file");
+            return;
+        }
+
+        try {
+            DatabaseQueries.createDatabase();
+            databaseStartup.migrate();
+        } catch (SQLException e) {
+            errorField.setText("Error in database instructions");
+            e.printStackTrace();
+        } catch (IOException e) {
+            errorField.setText("Error in reading file");
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        
     }
 
     @FXML 
@@ -112,14 +160,54 @@ public class frontController {
         }
     }
 
+    @FXML 
+    public void getDatabaseForm() {
+        if(!databaseFormShown) {
+            dataFormBox.setOpacity(1);
+            dataFormTitle.setOpacity(1);
+            urlLabel.setOpacity(1);
+            userLabel.setOpacity(1);
+            passLabel.setOpacity(1);
+            urlField.setDisable(false);
+            urlField.setOpacity(1);
+            userField.setDisable(false);
+            userField.setOpacity(1);
+            passwordField.setDisable(false);
+            passwordField.setOpacity(1);
+            testConnectBtn.setDisable(false);
+            testConnectBtn.setOpacity(1);
+            createDB.setDisable(false);
+            createDB.setOpacity(1);
+            databaseFormShown = true;
+        } else {
+            dataFormBox.setOpacity(0);
+            dataFormTitle.setOpacity(0);
+            urlLabel.setOpacity(0);
+            userLabel.setOpacity(0);
+            passLabel.setOpacity(0);
+            urlField.setDisable(true);
+            urlField.setOpacity(0);
+            userField.setDisable(true);
+            userField.setOpacity(-0);
+            passwordField.setDisable(true);
+            passwordField.setOpacity(0);
+            testConnectBtn.setDisable(true);
+            testConnectBtn.setOpacity(0);
+            createDB.setDisable(true);
+            createDB.setOpacity(0);
+            databaseFormShown = false;
+        }
+    }
+
     @FXML
     public void login(ActionEvent event) {
+        ArrayList<Object> userAndMessage = null;
         if(LoginPasswordField.getText().isBlank() || LoginUsernameField.getText().isBlank()) {
             errorField.setText("Please fill out Login");
         } else {
             BankUser user = null;
             try {
-                user = DatabaseQueries.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
+                userAndMessage = DatabaseQueries.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
             } catch (IOException e) {
                 errorField.setText("Could not establish connection");
             } catch (SQLException e) {
@@ -127,9 +215,10 @@ public class frontController {
             } catch (Exception e) {
                 errorField.setText("An Error has occured");
             }
-            if(user == null) {
-                errorField.setText("User could not be found");
+            if(userAndMessage.size() == 1) {
+                errorField.setText(userAndMessage.get(0).toString());
             } else {
+                user = (BankUser) userAndMessage.get(0);
                 try {
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("homeWindow.fxml"));
                     Parent root = loader.load();

@@ -46,6 +46,10 @@ public class UserAccount {
     }
 
     public String toString() {
-        return "Account: " + this.type + " account number: " + this.accNumber + " Current funds: " + this.money + " Account limits: " + getConstraints();
+        return this.type + " | account #: " + this.accNumber + " | $ " + this.money + " | Limits: " + getConstraints();
+    }
+
+    public String toStringLight() {
+        return "Account: " + this.type + " | # " + this.accNumber + " Current funds: " + this.money + " |";
     }
 }
