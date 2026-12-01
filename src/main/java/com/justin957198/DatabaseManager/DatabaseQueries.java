@@ -10,11 +10,13 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import java.util.TreeMap;
 
 import com.justin957198.Entities.BankUser;
+import com.justin957198.Entities.Bill;
 import com.justin957198.Entities.Transaction;
 import com.justin957198.Entities.UserAccount;
 
@@ -26,14 +28,38 @@ public abstract class DatabaseQueries {
     private static Connection conn;
     static Random ran = new Random();
 
-    public static BankUser loginRequest(String username, String password) throws IOException, Exception, SQLException, NullPointerException {
+    public static String createDatabase() throws SQLException, IOException {
+        String database = "CREATE DATABASE IF NOT EXISTS bank_db";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(database);
+                boolean successful = pstmt.execute();
+                if(successful) {
+                    return "Database created successfully";
+                } else {
+                    return "Database not created";
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in retriving data");
+            }
+        }
+    }
+
+    public static ArrayList<Object> loginRequest(String username, String password) throws IOException, Exception, SQLException, NullPointerException {
         String query = "SELECT * FROM customers WHERE Cust_User = ?";
+        ArrayList<Object> userAndMessage = new ArrayList<>();
         conn = SourceConnection.getConnection();
         BankUser user = null;
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstm = conn.prepareStatement(query);
                 pstm.setString(1, username);
                 //pstm.setString(2, BCrypt.withDefaults().hashToString(12, password.toCharArray()));
@@ -50,14 +76,17 @@ public abstract class DatabaseQueries {
 
                         user = new BankUser(userString, userInfo, pin, status, email);
                     } else {
-                        throw new Exception("Password Incorrect");
+                        userAndMessage.add("User password incorrect");
+                        return userAndMessage;
                     }
 
                 }
                 dbResult.close();
                 pstm.close();
                 conn.close();
-                return user;
+                userAndMessage.add(user);
+                userAndMessage.add("User successfully logged in");
+                return userAndMessage;
             } catch(SQLException e) {
                 e.printStackTrace();
                 throw new SQLException("Error in retriving data");
@@ -77,6 +106,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 String userString = "";
                 String userInfo = "";
                 String status = "";
@@ -110,6 +140,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(query);
                 ResultSet usernames = pstmt.executeQuery();
                 while(usernames.next()) {
@@ -146,6 +177,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(query);
                 ResultSet pins = pstmt.executeQuery();
                 while(pins.next()) {
@@ -197,6 +229,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(query);
                 pstmt.setString(1, accType);
                 pstmt.setInt(2, custPin);
@@ -220,8 +253,32 @@ public abstract class DatabaseQueries {
         }
     }
 
-    public static String closeAccount(String accNumber) {
+    public static String closeAccount(String accNumber) throws SQLException {
+        String deleteQuery = "DELETE FROM accounts WHERE Account_Number = ?";
+        try {
+            if(getAccount(accNumber) > 0) {
+                return "Error cannot delete account " + accNumber + " with funds still inside";
+            }
+            conn = SourceConnection.getConnection();
+            if(conn == null) {
+                throw new IOException("Cannot establish Connection");
+            }
+            conn.setCatalog("bank_db");
 
+            PreparedStatement pstmt = conn.prepareStatement(deleteQuery);
+            pstmt.setString(1, accNumber);
+            if(!pstmt.execute()) {
+                return "Successfully deleted account " + accNumber;
+            } else {
+                return "Error in deleting account";
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new SQLException();
+        }
         return "";
     }
 
@@ -238,6 +295,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try{
+                conn.setCatalog("bank_db");
                 PreparedStatement pstm = conn.prepareStatement(query);
                 pstm.setInt(1, pin);
                 ResultSet accounts = pstm.executeQuery();
@@ -270,15 +328,16 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
-            PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
-            pstmt.setString(1, accNumber);
-            ResultSet rs = pstmt.executeQuery();
-            while(rs.next()) {
-                currentMpney = rs.getDouble("Currency_Viewer");
-            }
-            rs.close();
-            pstmt.close();
-            conn.close();
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
+                pstmt.setString(1, accNumber);
+                ResultSet rs = pstmt.executeQuery();
+                while(rs.next()) {
+                    currentMpney = rs.getDouble("Currency_Viewer");
+                }
+                rs.close();
+                pstmt.close();
+                conn.close();
         } catch(SQLException e) {
             throw new SQLException(" Error in retriving information");
         }
@@ -295,6 +354,9 @@ public abstract class DatabaseQueries {
         switch(action) {
             case "DEPOSIT" ->{
                 BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
+                if(startingFunds.equals(BigDecimal.ZERO)) {
+                    startingFunds = BigDecimal.ZERO;
+                }
                 BigDecimal additionalFunds = BigDecimal.valueOf(money);
                 conn = SourceConnection.getConnection();
                 if(conn == null) {
@@ -303,6 +365,7 @@ public abstract class DatabaseQueries {
                     String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     BigDecimal finalFunds = startingFunds.add(additionalFunds);
                     try {
+                        conn.setCatalog("bank_db");
                         PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
                         pstmt.setDouble(1, finalFunds.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmt.setString(2, accNumbers[0]);
@@ -328,6 +391,7 @@ public abstract class DatabaseQueries {
                     String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     BigDecimal sumFunds = startingFunds.subtract(subtractingFunds);
                     try {
+                        conn.setCatalog("bank_db");
                         PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
                         pstmt.setDouble(1, sumFunds.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmt.setString(2, accNumbers[0]);
@@ -354,6 +418,7 @@ public abstract class DatabaseQueries {
                 } else {
                     String sqlQueryOne = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     try {
+                        conn.setCatalog("bank_db");
                         PreparedStatement pstmt = conn.prepareStatement(sqlQueryOne);
                         pstmt.setDouble(1, originDiffrence.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmt.setString(2, accNumbers[0]);
@@ -368,6 +433,7 @@ public abstract class DatabaseQueries {
                         pstmt.close();
                         pstmtTwo.close();
                         if(completed > 1) {
+                            documentTransaction(new Transaction(action, money, accNumbers[0]));
                             return "Successfully completed transfer between account " + accNumbers[0] + " and " + accNumbers[1] + " at time " + LocalDateTime.now();
                         } else {
                             return "Error couldn't preform transfer on accounts " + accNumbers[0] + " and " + accNumbers[1];
@@ -390,10 +456,16 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(query);
+                pstmt.setString(1, t.getDateTime().toString());
+                pstmt.setString(2, t.getType());
+                pstmt.setDouble(3, t.getMoney());
+                pstmt.setString(4, t.getOrigin());
+                pstmt.setString(5, t.getStatus());
                 int completed = pstmt.executeUpdate();
                 if(completed == 1) {
-
+                    return;
                 } else {
                     throw new SQLException("Error in documenting transaction");
                 }
@@ -413,6 +485,7 @@ public abstract class DatabaseQueries {
         } else {
             for(String accNum : accNumbers) {
                 try {
+                    conn.setCatalog("bank_db");
                     PreparedStatement pstmt = conn.prepareStatement(query);
                     pstmt.setString(1, accNum);
                     ResultSet transactions = pstmt.executeQuery();
@@ -449,8 +522,8 @@ public abstract class DatabaseQueries {
         Boolean pinGenerated = false;
         int newPin = 0;
         while(!pinGenerated) {
-            newPin = ran.nextInt(9999);
-            if(DatabaseQueries.checkUserPin(newPin, "customers")) {
+            newPin = ran.nextInt( 1000 ,9999);
+            if(DatabaseQueries.checkUserPin(newPin, "customers") && newPin > 999) {
 
             } else {
                 pinGenerated = true;
@@ -463,6 +536,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(createUser);
                 pstmt.setString(1, user);
                 pstmt.setString(2, BCrypt.withDefaults().hashToString(12, pass.toCharArray()));
@@ -512,6 +586,7 @@ public abstract class DatabaseQueries {
         } else {
             String sqlQuery = "UPDATE customers SET Cust_Information = JSON_SET(Cust_Information, ?, ?) WHERE Cust_Pin = ?;";
             try {
+                conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
                 pstmt.setString(1, dataKey);
                 pstmt.setString(2, newInfo);
@@ -533,6 +608,55 @@ public abstract class DatabaseQueries {
     public String flagUser(String option) {
 
         return "";
+    }
+
+    public String documentBill(Bill b) throws IOException, SQLException {
+        String query = "INSERT INTO bills (Bill_Name, Bill_Due_Date, Bill_Amount, Bill_Type, Customer) VALUES (?, ?, ?, ?, ?)";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                pstmt.setString(1, b.getBillName());
+                pstmt.setDate(2, new java.sql.Date(b.getDueDate().getTime()));
+                pstmt.setDouble(3, b.getAmountDue());
+                pstmt.setString(4, b.getType());
+                pstmt.setString(5, b.getAttachedAccount());
+                if(pstmt.executeUpdate() == 1) {
+                    return "Bill " + b.getBillName() + " successfully documented";
+                } else {
+                    return "Error in documentation bill not added";
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
+    }
+
+    public String deleteBill(String name, String accNumber) throws IOException, SQLException {
+        String deleteQuery = "DELETE FROM bills WHERE Bill_Name = ? AND Customer = ?";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(deleteQuery);
+                pstmt.setString(1, name);
+                pstmt.setString(2, accNumber);
+                if(pstmt.executeUpdate() == 1) {
+                    return "Successfully deleted bill " + name;
+                } else {
+                    return "Error in deleting bill";
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException();
+            }
+        }
     }
 
     // this method will be called after ever bank action for real time updates

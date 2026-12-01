@@ -31,6 +31,17 @@
       <TextField fx:id="LoginUsernameField" disable="true" editable="false" layoutX="181.0" layoutY="336.0" opacity="0.0" prefHeight="25.0" prefWidth="170.0" promptText="Username" />
       <TextField fx:id="LoginPasswordField" disable="true" editable="false" layoutX="181.0" layoutY="374.0" opacity="0.0" prefHeight="25.0" prefWidth="170.0" promptText="Password" />
       <Button fx:id="SubmitLoginBtn" disable="true" layoutX="363.0" layoutY="374.0" mnemonicParsing="false" onAction="#login" opacity="0.0" text="Login" />
-      <Label fx:id="errorField" alignment="CENTER" layoutX="329.0" layoutY="87.0" prefHeight="18.0" prefWidth="160.0" textFill="RED" />
+      <Label fx:id="errorField" alignment="CENTER" layoutX="11.0" layoutY="87.0" prefHeight="18.0" prefWidth="637.0" textFill="RED" />
+      <Button fx:id="databaseSetupBtn" layoutX="657.0" layoutY="92.0" mnemonicParsing="false" onAction="#getDatabaseForm" text="Database Setup" />
+      <Rectangle fx:id="dataFormBox" arcHeight="5.0" arcWidth="5.0" fill="#4e7ca6" height="204.0" layoutX="443.0" layoutY="136.0" opacity="0.0" stroke="BLACK" strokeType="INSIDE" width="331.0" />
+      <Label fx:id="dataFormTitle" layoutX="571.0" layoutY="147.0" opacity="0.0" text="Set up database" textFill="WHITE" />
+      <TextField fx:id="urlField" disable="true" layoutX="597.0" layoutY="176.0" opacity="0.0" />
+      <TextField fx:id="userField" disable="true" layoutX="597.0" layoutY="219.0" opacity="0.0" />
+      <TextField fx:id="passwordField" disable="true" layoutX="597.0" layoutY="267.0" opacity="0.0" />
+      <Label fx:id="urlLabel" layoutX="468.0" layoutY="180.0" opacity="0.0" text="URL" textFill="WHITE" />
+      <Label fx:id="userLabel" layoutX="468.0" layoutY="223.0" opacity="0.0" text="USER" textFill="WHITE" />
+      <Label fx:id="passLabel" layoutX="464.0" layoutY="271.0" opacity="0.0" text="PASSWORD" textFill="WHITE" />
+      <Button fx:id="testConnectBtn" disable="true" layoutX="464.0" layoutY="305.0" mnemonicParsing="false" opacity="0.0" prefHeight="26.0" prefWidth="114.0" text="Test Connection" />
+      <Button fx:id="createDB" disable="true" layoutX="644.0" layoutY="306.0" mnemonicParsing="false" onAction="#setUpDatabase" opacity="0.0" prefHeight="26.0" prefWidth="114.0" text="Create Database" />
    </children>
 </AnchorPane>

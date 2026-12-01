@@ -10,8 +10,7 @@
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
-
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.accountManipController">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.accountManipController">
    <children>
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="75.0" stroke="BLACK" strokeType="INSIDE" width="800.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="25.0" layoutY="75.0" stroke="BLACK" strokeType="INSIDE" width="800.0" />
@@ -28,7 +27,7 @@
       <ListView fx:id="accView" fixedCellSize="30.0" layoutX="41.0" layoutY="182.0" prefHeight="214.0" prefWidth="692.0" />
       <Label layoutX="41.0" layoutY="148.0" prefHeight="26.0" prefWidth="126.0" text="Total Money: " />
       <Button fx:id="openAccBtn" layoutX="174.0" layoutY="149.0" mnemonicParsing="false" onAction="#revealAccMenu" text="Open Account" />
-      <Button fx:id="closeAccBtn" layoutX="295.0" layoutY="149.0" mnemonicParsing="false" onAction="#closeAccount" text="Close Account" />
+      <Button fx:id="closeAccBtn" layoutX="295.0" layoutY="149.0" mnemonicParsing="false" onAction="#revealAccDelMenu" text="Close Account" />
       <Button fx:id="editAccBtn" layoutX="417.0" layoutY="149.0" mnemonicParsing="false" onAction="#manipAccount" text="Edit Account" />
       <Button fx:id="lockIndivAccBtn" layoutX="536.0" layoutY="148.0" mnemonicParsing="false" onAction="#lockAccount" text="Lock Account" />
       <Label fx:id="errorField" contentDisplay="CENTER" layoutX="17.0" layoutY="107.0" prefHeight="18.0" prefWidth="766.0" textAlignment="CENTER" textFill="RED" />
@@ -49,5 +48,9 @@
       <TextField fx:id="transInput" disable="true" layoutX="499.0" layoutY="313.0" opacity="0.0" />
       <ChoiceBox fx:id="overChoice" disable="true" layoutX="487.0" layoutY="347.0" opacity="0.0" prefWidth="150.0" />
       <Label fx:id="confirmationField" alignment="CENTER" contentDisplay="CENTER" layoutX="10.0" layoutY="78.0" prefHeight="18.0" prefWidth="776.0" textFill="#00a611" />
+      <Rectangle fx:id="deleteBox" arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="51.0" layoutX="290.0" layoutY="181.0" opacity="0.0" stroke="BLACK" strokeType="INSIDE" width="442.0" />
+      <TextField fx:id="deleteAccField" disable="true" layoutX="419.0" layoutY="194.0" opacity="0.0" />
+      <Label fx:id="deleteAccLabel" layoutX="313.0" layoutY="198.0" opacity="0.0" text="Account number:" textFill="WHITE" />
+      <Button fx:id="deleteBtn" disable="true" layoutX="644.0" layoutY="194.0" mnemonicParsing="false" onAction="#closeAccount" opacity="0.0" text="Delete" />
    </children>
 </AnchorPane>

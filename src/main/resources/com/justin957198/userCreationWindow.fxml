@@ -8,7 +8,7 @@
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.userCreationController">
+<AnchorPane fx:id="creationWindow" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.userCreationController">
    <children>
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#80ced7" height="425.0" layoutY="1.0" stroke="BLACK" strokeType="INSIDE" width="800.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="36.0" stroke="BLACK" strokeType="INSIDE" width="800.0" />
@@ -21,8 +21,8 @@
       <Button fx:id="backBtn" layoutX="14.0" layoutY="356.0" mnemonicParsing="false" onAction="#backToFront" prefHeight="25.0" prefWidth="67.0" text="Back" />
       <Button fx:id="createBtn" layoutX="174.0" layoutY="356.0" mnemonicParsing="false" onAction="#submitInformation" prefHeight="25.0" prefWidth="85.0" text="Create User" />
       <Button fx:id="highlightBtn" layoutX="701.0" layoutY="356.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="85.0" text="Highligh *" />
-      <Button fx:id="createAndLoginBtn" layoutX="530.0" layoutY="356.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="105.0" text="Create / Login" />
-      <Button fx:id="clearBtn" layoutX="358.0" layoutY="356.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="85.0" text="Clear Fields" />
+      <Button fx:id="createAndLoginBtn" layoutX="530.0" layoutY="356.0" mnemonicParsing="false" onAction="#createAndSignIn" prefHeight="25.0" prefWidth="105.0" text="Create / Login" />
+      <Button fx:id="clearBtn" layoutX="358.0" layoutY="356.0" mnemonicParsing="false" onAction="#clearFields" prefHeight="25.0" prefWidth="85.0" text="Clear Fields" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#80ced7" height="244.0" layoutX="48.0" layoutY="97.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="5.0" width="326.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#80ced7" height="244.0" layoutX="420.0" layoutY="97.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="5.0" width="326.0" />
       <Label contentDisplay="CENTER" layoutX="155.0" layoutY="67.0" prefHeight="25.0" prefWidth="127.0" text="Personal Information" textAlignment="CENTER">

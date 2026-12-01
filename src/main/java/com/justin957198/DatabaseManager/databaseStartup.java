@@ -13,7 +13,10 @@ public class databaseStartup {
         Properties creds = new Properties();
         try(FileInputStream input = new FileInputStream("db_credentials.txt")) {
             creds.load(input);
-            Flyway startup = Flyway.configure().dataSource(creds.getProperty("DATABASE_URL"), creds.getProperty("DATABASE_USER"), creds.getProperty("DATABASE_PASS")).load();
+            Flyway startup = Flyway.configure()
+            .dataSource(creds.getProperty("DATABASE_URL"), creds.getProperty("DATABASE_USER"), creds.getProperty("DATABASE_PASS"))
+            .defaultSchema("bank_db")
+            .load();
             startup.migrate();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
