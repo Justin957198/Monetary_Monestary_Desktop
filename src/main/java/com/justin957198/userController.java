@@ -2,6 +2,7 @@ package com.justin957198;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
@@ -27,12 +28,14 @@ public class userController {
     private List<UserAccount> accounts;
     private Stage stage;
     private Scene scene;
+    private List<String> accNumbers;
+    private boolean revealLockConfirmation = false;
 
     @FXML
-    Label usernameField, nameField, emailAndAddress, userStatus, phoneAndDOB, errorField;
+    Label usernameField, nameField, emailAndAddress, userStatus, phoneAndDOB, errorField, confirmationLabel;
 
     @FXML 
-    Button homeBtn, infoBtn, proBtn, stateBtn, lockBtn, subBtn;
+    Button homeBtn, infoBtn, proBtn, stateBtn, lockBtn, subBtn, userInfoBtn, openAccBtn, transBtn, logoutBtn, yesLockAccount;
 
     @FXML 
     TextField infoInput;
@@ -49,6 +52,10 @@ public class userController {
         this.accounts = accounts;
         this.infoChoice.setItems(FXCollections.observableArrayList("Name", "Phone Number", "Address", "Email"));
         usernameField.setText(user.getUsername());
+        this.accNumbers = new ArrayList<>();
+        for(UserAccount acc : accounts) {
+            accNumbers.add(acc.getAccNumber());
+        }
         nameField.setText("Full name: " + user.getInfo()[0]);
         emailAndAddress.setText("User email: " + user.getEmail() + " / User address: " + user.getInfo()[3]);
         userStatus.setText("...");
@@ -72,6 +79,69 @@ public class userController {
         } catch (IOException e) {
             errorField.setText("Error in switching window");
             e.printStackTrace();
+        }
+    }
+
+     @FXML
+    public void goToUser(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("userWindow.fxml"));
+            Parent root = loader.load();
+
+            userController userPage = loader.getController();
+
+            userPage.importUser(user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML 
+    public void goToAccManip(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("accountManipWindow.fxml"));
+            Parent root = loader.load();
+
+            accountManipController accManip = loader.getController();
+
+            accManip.importData(user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML 
+    public void goToHistory(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("historyViewerWindow.fxml"));
+            Parent root = loader.load();
+
+            historyViewerController historyViwer = loader.getController();
+
+            historyViwer.importAccNumbersAndBills(accNumbers, user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
         }
     }
 
@@ -106,6 +176,36 @@ public class userController {
             }
         }
         return "";
+    }
+
+    @FXML 
+    public void revealQuestion(ActionEvent event) {
+        if(!revealLockConfirmation) {
+            confirmationLabel.setVisible(true);
+            yesLockAccount.setVisible(true);
+            yesLockAccount.setDisable(false);
+            yesLockAccount.setVisible(true);
+            revealLockConfirmation = true;
+        } else {
+            confirmationLabel.setVisible(false);
+            yesLockAccount.setVisible(false);
+            yesLockAccount.setDisable(true);
+            yesLockAccount.setVisible(false);
+            revealLockConfirmation = false;
+        }
+    }
+
+    @FXML
+    public void lockAccount(ActionEvent event) {
+        try {
+            errorField.setText(DatabaseQueries.flagUser(user.getCustPin()));
+        } catch (IOException e) {
+            errorField.setText("Could not establish connection");
+            e.printStackTrace();
+        } catch (SQLException e) {
+            errorField.setText("Error in retriving data");
+            e.printStackTrace();
+        }
     }
 
     @FXML 

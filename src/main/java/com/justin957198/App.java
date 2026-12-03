@@ -8,7 +8,9 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
+import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.DatabaseManager.databaseStartup;
 
 /**
@@ -20,11 +22,6 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        try {
-            //databaseStartup.migrate();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
         scene = new Scene(loadFXML("frontWindow"), 800, 425);
         stage.setScene(scene);
         stage.setResizable(false);

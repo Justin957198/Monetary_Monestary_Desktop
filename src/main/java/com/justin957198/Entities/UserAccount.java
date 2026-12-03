@@ -50,6 +50,16 @@ public class UserAccount {
     }
 
     public String toStringLight() {
-        return "Account: " + this.type + " | # " + this.accNumber + " Current funds: " + this.money + " |";
+        double minimum = 0;
+        try {
+            minimum = Double.parseDouble(getConstraints().substring(8, 13));
+        } catch (NumberFormatException e) {
+            return "Account: " + this.type + " | # " + this.accNumber + " Current funds: " + this.money + " | cannot get minimum status";
+        }
+        if(this.money < minimum) {
+            return "Account: " + this.type + " | # " + this.accNumber + " Current funds: " + this.money + " | ! Below Minimum";
+        } else {
+            return "Account: " + this.type + " | # " + this.accNumber + " Current funds: " + this.money + " |";
+        }
     }
 }

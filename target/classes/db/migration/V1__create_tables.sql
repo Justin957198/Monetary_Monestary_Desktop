@@ -46,15 +46,16 @@ CREATE TABLE bills (
     Bill_Due_Date DATE NOT NULL,
     Bill_Amount DECIMAL(10, 2) DEFAULT 0.00 NOT NULL,
     Bill_Type ENUM('REPEATING', 'ONE-TIME') DEFAULT 'REPEATING' NOT NULL,
+    Origin_Account VARCHAR(12) NOT NULL,
     Customer INT NOT NULL,
     FOREIGN KEY (Customer) REFERENCES customers(Cust_Pin) ON DELETE CASCADE
 );
-CREATE TABLE debit_cards (
-    Card_Number VARCHAR(16) UNIQUE NOT NULL,
-    Card_EXP VARCHAR(5) NOT NULL,
-    Card_Security_Code VARCHAR(3) UNIQUE NOT NULL,
-    Card_Account_Pin INT UNIQUE NOT NULL,
-    Card_Holder VARCHAR(255) NOT NULL,
-    Bank_On_Card VARCHAR(255) DEFAULT 'Monetary Monastery' NOT NULL,
-    FOREIGN KEY (Card_Account_Pin) REFERENCES accounts(Account_Pin) ON DELETE CASCADE
-);
+-- CREATE TABLE debit_cards (
+--    Card_Number VARCHAR(16) UNIQUE NOT NULL,
+--    Card_EXP VARCHAR(5) NOT NULL,
+--    Card_Security_Code VARCHAR(3) UNIQUE NOT NULL,
+--    Card_Account_Pin INT UNIQUE NOT NULL,
+--    Card_Holder VARCHAR(255) NOT NULL,
+--    Bank_On_Card VARCHAR(255) DEFAULT 'Monetary Monastery' NOT NULL,
+--    FOREIGN KEY (Card_Account_Pin) REFERENCES accounts(Account_Pin) ON DELETE CASCADE
+--);

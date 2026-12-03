@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.RadioButton?>
@@ -12,7 +13,7 @@
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="accActionsForm" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.homeController">
+<AnchorPane fx:id="accActionsForm" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.homeController">
    <children>
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="433.0" layoutX="-7.0" layoutY="-7.0" stroke="BLACK" strokeType="INSIDE" width="207.0" />
       <Label layoutX="6.0" layoutY="14.0" prefHeight="35.0" prefWidth="186.0" text="Monetary Monestary" textFill="WHITE">
@@ -27,8 +28,7 @@
       <Button layoutX="44.0" layoutY="210.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Lock Account" />
       <Button fx:id="logoutBTN" layoutX="44.0" layoutY="377.0" mnemonicParsing="false" onAction="#logout" prefHeight="26.0" prefWidth="105.0" text="Logout" />
       <Line endX="-30.0" endY="202.5" layoutX="229.0" layoutY="85.0" startX="571.0000610351562" startY="202.5" />
-      <Button fx:id="getAccounts" layoutX="208.0" layoutY="115.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="87.0" text="Accounts" />
-      <Button fx:id="docBill" layoutX="208.0" layoutY="189.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="87.0" text="Bill Form" />
+      <Button fx:id="docBill" layoutX="208.0" layoutY="189.0" mnemonicParsing="false" onAction="#revealBillForm" prefHeight="26.0" prefWidth="87.0" text="Bill Form" />
       <Label fx:id="welc_field" layoutX="221.0" layoutY="5.0" prefHeight="55.0" prefWidth="422.0" text="...">
          <font>
             <Font size="30.0" />
@@ -36,7 +36,7 @@
       </Label>
       <Label fx:id="errorField" layoutX="310.0" layoutY="59.0" prefHeight="18.0" prefWidth="473.0" />
       <Button fx:id="actionsBtn" layoutX="208.0" layoutY="155.0" mnemonicParsing="false" onAction="#revealActionsMenu" prefHeight="26.0" prefWidth="87.0" text="Actions" />
-      <Rectangle fx:id="outerActionBox" arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="200.0" layoutX="309.0" layoutY="81.0" stroke="BLACK" strokeType="INSIDE" width="473.0" />
+      <Rectangle fx:id="outerActionBox" arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="200.0" layoutX="309.0" layoutY="81.0" stroke="BLACK" strokeType="INSIDE" visible="false" width="473.0" />
       <Rectangle fx:id="innerActionBox" arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="177.0" layoutX="321.0" layoutY="93.0" opacity="0.0" stroke="BLACK" strokeType="INSIDE" width="449.0" />
       <Label fx:id="accChoiceLabel" layoutX="327.0" layoutY="96.0" opacity="0.0" prefHeight="17.0" prefWidth="86.0" text="Choose Action" textFill="WHITE" />
       <Label fx:id="accChoiceAmount" layoutX="597.0" layoutY="96.0" opacity="0.0" prefHeight="17.0" prefWidth="78.0" text="Enter Amount" textFill="WHITE" />
@@ -47,28 +47,26 @@
       <Button fx:id="subAccBtn" disable="true" layoutX="704.0" layoutY="182.0" mnemonicParsing="false" onAction="#accActionsForm" opacity="0.0" text="Submit" />
       <RadioButton fx:id="depositChoice" disable="true" layoutX="333.0" layoutY="133.0" mnemonicParsing="false" opacity="0.0" text="DEPOSIT" textFill="WHITE" />
       <RadioButton fx:id="withdrawChoice" disable="true" layoutX="333.0" layoutY="185.0" mnemonicParsing="false" opacity="0.0" text="WITHDRAW" textFill="WHITE" />
-      <Button fx:id="moveUpBtn" layoutX="200.0" layoutY="257.0" mnemonicParsing="false" onAction="#moveUpList" prefHeight="26.0" prefWidth="51.0" text="HI" />
-      <Button fx:id="moveDownBtn" layoutX="253.0" layoutY="257.0" mnemonicParsing="false" onAction="#moveDownList" prefHeight="26.0" prefWidth="51.0" text="LO" />
       <ChoiceBox fx:id="destChoice" disable="true" layoutX="435.0" layoutY="232.0" opacity="0.0" prefWidth="150.0" />
       <Label fx:id="destLabel" layoutX="439.0" layoutY="207.0" opacity="0.0" prefHeight="18.0" prefWidth="87.0" text="Destination" textFill="WHITE" />
       <Button fx:id="transBtn" disable="true" layoutX="333.0" layoutY="232.0" mnemonicParsing="false" onAction="#revealDestAccountMenu" opacity="0.0" prefHeight="26.0" prefWidth="78.0" text="Transfer" />
       <ListView fx:id="accDash" fixedCellSize="50.0" layoutX="218.0" layoutY="296.0" prefHeight="114.0" prefWidth="562.0" />
-      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="158.0" layoutX="325.0" layoutY="106.0" stroke="BLACK" strokeType="INSIDE" width="442.0" />
-      <Label alignment="CENTER" layoutX="486.0" layoutY="114.0" prefHeight="18.0" prefWidth="120.0" text="Document Bill" textAlignment="CENTER" textFill="WHITE">
+      <Rectangle fx:id="innerBillBox" arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="158.0" layoutX="325.0" layoutY="106.0" stroke="BLACK" strokeType="INSIDE" visible="false" width="442.0" />
+      <Label fx:id="docBillTitle" alignment="CENTER" layoutX="486.0" layoutY="114.0" prefHeight="18.0" prefWidth="120.0" text="Document Bill" textAlignment="CENTER" textFill="WHITE" visible="false">
          <font>
             <Font name="System Bold" size="18.0" />
          </font>
       </Label>
-      <Label layoutX="339.0" layoutY="146.0" text="Bill Name" />
-      <Label layoutX="339.0" layoutY="181.0" text="Due Date" />
-      <Label layoutX="339.0" layoutY="217.0" text="Is Repeating" />
-      <Label layoutX="576.0" layoutY="147.0" text="Bill Amount" />
-      <Label layoutX="512.0" layoutY="185.0" text="Account Number" />
-      <Button layoutX="705.0" layoutY="232.0" mnemonicParsing="false" text="Submit" />
-      <TextField layoutX="408.0" layoutY="143.0" />
-      <TextField layoutX="652.0" layoutY="142.0" prefHeight="26.0" prefWidth="106.0" />
-      <TextField layoutX="408.0" layoutY="181.0" prefHeight="26.0" prefWidth="90.0" />
-      <CheckBox layoutX="414.0" layoutY="217.0" mnemonicParsing="false" />
-      <ChoiceBox layoutX="607.0" layoutY="182.0" prefWidth="150.0" />
+      <Label fx:id="billNameLabel" layoutX="339.0" layoutY="146.0" text="Bill Name" textFill="WHITE" visible="false" />
+      <Label fx:id="billDueLabel" layoutX="339.0" layoutY="181.0" text="Due Date" textFill="WHITE" visible="false" />
+      <Label fx:id="billRepeatingLabel" layoutX="339.0" layoutY="217.0" text="Is Repeating" textFill="WHITE" visible="false" />
+      <Label fx:id="billAmountLabel" layoutX="576.0" layoutY="147.0" text="Bill Amount" textFill="WHITE" visible="false" />
+      <Label fx:id="accountNumLabel" layoutX="512.0" layoutY="185.0" text="Account Number" textFill="WHITE" visible="false" />
+      <Button fx:id="billSubBtn" disable="true" layoutX="705.0" layoutY="232.0" mnemonicParsing="false" onAction="#documentBill" text="Submit" visible="false" />
+      <TextField fx:id="billNameInput" disable="true" layoutX="408.0" layoutY="143.0" visible="false" />
+      <TextField fx:id="billAmountInput" disable="true" layoutX="652.0" layoutY="142.0" prefHeight="26.0" prefWidth="106.0" visible="false" />
+      <CheckBox fx:id="isRepeating" disable="true" layoutX="414.0" layoutY="217.0" mnemonicParsing="false" visible="false" />
+      <ChoiceBox fx:id="billAccChoice" disable="true" layoutX="607.0" layoutY="182.0" prefWidth="150.0" visible="false" />
+      <DatePicker fx:id="billDateInput" disable="true" layoutX="400.0" layoutY="177.0" prefHeight="18.0" prefWidth="90.0" visible="false" />
    </children>
 </AnchorPane>

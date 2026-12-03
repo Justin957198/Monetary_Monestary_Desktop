@@ -220,6 +220,48 @@ public class accountManipController {
         return "";
     }
 
+    @FXML 
+    public void goToHistory(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("historyViewerWindow.fxml"));
+            Parent root = loader.load();
+
+            historyViewerController historyViwer = loader.getController();
+
+            historyViwer.importAccNumbersAndBills(accNumbers, user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML
+    public void goToUser(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("userWindow.fxml"));
+            Parent root = loader.load();
+
+            userController userPage = loader.getController();
+
+            userPage.importUser(user, accounts);
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
 
     @FXML
     public void goToHome(ActionEvent event) {
@@ -235,6 +277,29 @@ public class accountManipController {
                 errorField.setText("Error in retriving new data");
                 e.printStackTrace();
             }
+
+            stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+            scene = new Scene(root);
+            stage.setScene(scene);
+            stage.show();
+                    
+        } catch (IOException e) {
+                errorField.setText("Error in switching window");
+                e.printStackTrace();
+        }
+    }
+
+    @FXML 
+    public void logout(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("frontWindow.fxml"));
+            Parent root = loader.load();
+
+            frontController frontPage = loader.getController();
+
+            user = null;
+            accounts.clear();
+            frontPage.outgoingMessege("Successfully Logged Out");
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

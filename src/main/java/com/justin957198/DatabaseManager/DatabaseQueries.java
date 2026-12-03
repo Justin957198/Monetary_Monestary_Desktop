@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
@@ -35,7 +36,7 @@ public abstract class DatabaseQueries {
             throw new IOException("Cannot establish Connection");
         } else {
             try {
-                conn.setCatalog("bank_db");
+                //conn.setCatalog("bank_db");
                 PreparedStatement pstmt = conn.prepareStatement(database);
                 boolean successful = pstmt.execute();
                 if(successful) {
@@ -43,6 +44,34 @@ public abstract class DatabaseQueries {
                 } else {
                     return "Database not created";
                 }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in retriving data");
+            }
+        }
+    }
+
+    public static void createAdmin() throws IOException, SQLException {
+        boolean adminExists = false;
+        String checkAdminExists = "SELECT Admin_User FROM admin_table";
+        String adminQuery = "INSERT INTO admin_table (Admin_User, Admin_Pin, Admin_Date) VALUES ('Admin', 8888, '" + LocalDate.now() + "')";
+        Connection conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            conn.setCatalog("bank_db");
+            try (PreparedStatement pstmt = conn.prepareStatement(checkAdminExists)) {
+                ResultSet adminsNames = pstmt.executeQuery();
+                while (adminsNames.next()) {
+                    if(adminsNames.getString("Admin_User").equals("Admin")) {
+                        adminExists = true;
+                    }
+                }
+                if(adminExists) {
+                    return;
+                }
+                pstmt.execute(adminQuery);
+
             } catch (SQLException e) {
                 e.printStackTrace();
                 throw new SQLException("Error in retriving data");
@@ -96,6 +125,57 @@ public abstract class DatabaseQueries {
             }
         }
         //return new String[]{"ERROR, Unknown Exception"};
+    }
+
+    public static String[] loginAdmin(int adminPin) throws IOException, SQLException {
+        String[] adminInfo = new String[3];
+        String adminUser = "";
+        int pin = 0;
+        Date adminCreationDate = null;
+        String getAdmin = "SELECT * FROM admin_table WHERE Admin_Pin = ?";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            conn.setCatalog("bank_db");
+            try (PreparedStatement pstmt = conn.prepareStatement(getAdmin)) {
+                pstmt.setInt(1, adminPin);
+                ResultSet admin = pstmt.executeQuery();
+                while (admin.next()) {
+                    adminUser = admin.getString("Admin_User");
+                    pin = admin.getInt("Admin_Pin");
+                    adminCreationDate = admin.getDate("Admin_Date");
+                }
+                adminInfo[0] = adminUser;
+                adminInfo[1] = String.valueOf(pin);
+                adminInfo[2] = String.valueOf(adminCreationDate);
+                return adminInfo;
+            } catch(SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in retriving data");
+            }
+        }
+    }
+
+    public static String unlockUserAccount(int userPin) throws IOException, SQLException {
+        String lockAccount = "UPDATE customers SET Cust_Status = 'UNLOCKED' WHERE Cust_Pin = ?";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(lockAccount);
+                pstmt.setInt(1, userPin);
+                pstmt.execute();
+                pstmt.close();
+                conn.close();
+                return "User account Unlocked";
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
     }
 
     // A method for fetching user records within the app after a login
@@ -216,7 +296,7 @@ public abstract class DatabaseQueries {
             completeAccountNumber = Integer.toString(firstHalfNumber) + Integer.toString(secondHalfNumber);
         } while(completeAccountNumber.length() < 12);
         while(!pinGenerated) {
-            newAccPin = ran.nextInt(9999);
+            newAccPin = ran.nextInt(1000 ,9999);
             if(DatabaseQueries.checkUserPin(newAccPin, "accounts")) {
 
             } else {
@@ -346,6 +426,44 @@ public abstract class DatabaseQueries {
         
     }
 
+    public static ArrayList<Object> getAccountLimits(String accNumber) throws IOException, SQLException, NumberFormatException {
+        ArrayList<Object> parameters = new ArrayList<>();
+        String query = "SELECT Account_Information FROM accounts WHERE Account_Number = ?";
+        String accParameters = "";
+        Connection conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                pstmt.setString(1, accNumber);
+                ResultSet constraints = pstmt.executeQuery();
+                while(constraints.next()) {
+                    accParameters = constraints.getString("Account_Information");
+                }
+                String[] splitConstraints = accParameters.split(",");
+                double minimum = Double.parseDouble(splitConstraints[0].substring(12));
+                boolean overdraft = false;
+                if(splitConstraints[1].contains("YES")) {
+                    overdraft = true;
+                }
+                double transferLimit = Double.parseDouble(splitConstraints[2].substring(19, splitConstraints[2].length()-1));
+                parameters.add(minimum);
+                parameters.add(overdraft);
+                parameters.add(transferLimit);
+                constraints.close();
+                pstmt.close();
+                conn.close();
+                return parameters;
+            } catch (SQLException e) {
+                throw new SQLException(" Error in retriving information");
+            } catch (NumberFormatException e) {
+                throw new NumberFormatException("Acc constraints cannot be numerized");
+            }
+        }
+    }
+
     // this method will handle deposits, transfers, and withdraws with careful precision
     public static String manipCurrency(String[] accNumbers, Double money, String action) throws IOException, SQLException {
         if(money <= 0) {
@@ -383,6 +501,9 @@ public abstract class DatabaseQueries {
             }
             case "WITHDRAW" ->{
                 BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
+                if(startingFunds.compareTo(BigDecimal.ZERO) == -1) {
+                    return "Balance negetive cannot withdraw";
+                }
                 BigDecimal subtractingFunds = BigDecimal.valueOf(money);
                 conn = SourceConnection.getConnection();
                 if(conn == null) {
@@ -390,6 +511,13 @@ public abstract class DatabaseQueries {
                 } else {
                     String sqlQuery = "UPDATE accounts SET Currency_Viewer = ? WHERE Account_Number = ?";
                     BigDecimal sumFunds = startingFunds.subtract(subtractingFunds);
+                    if(sumFunds.compareTo(BigDecimal.ZERO) == -1) {
+                        if(getAccountLimits(accNumbers[0]).get(1).equals(true)) {
+
+                        } else {
+                            return "Cannot withdraw funds overdraft not enabled";
+                        }
+                    }
                     try {
                         conn.setCatalog("bank_db");
                         PreparedStatement pstmt = conn.prepareStatement(sqlQuery);
@@ -403,12 +531,19 @@ public abstract class DatabaseQueries {
                             return "Error withdraw not completed";
                         }
                     } catch (SQLException e) {
+                        e.printStackTrace();
                         throw new SQLException("Error in sending data");
                     }
                 }
             }
             case "TRANSFER" ->{
                 BigDecimal originFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
+                if(getAccountLimits(accNumbers[0]).get(2) instanceof Number limit) {
+                    double lim = limit.doubleValue();
+                    if(money > lim) {
+                        return "Transfer exceeds account transfer limit";
+                    }
+                }
                 BigDecimal originDiffrence = originFunds.subtract(BigDecimal.valueOf(money));
                 BigDecimal destinationFunds = BigDecimal.valueOf(getAccount(accNumbers[1]));
                 BigDecimal destinationSum = destinationFunds.add(BigDecimal.valueOf(money));
@@ -531,6 +666,7 @@ public abstract class DatabaseQueries {
         }
         String createUser = "INSERT INTO Customers (Cust_User, Cust_Password, Cust_Information, Cust_pin, Cust_Account_Type, Cust_status, Cust_Email, Cust_Creation_Date) VALUES " 
         + " (?,?, (JSON_OBJECT('Cust_Identification_Token', ?, 'Cust_Phone', ?, 'Cust_Birthday', ?, 'Cust_Gender', ?, 'Cust_Name', ?, 'Cust_Address', ?)), ?, 'BASIC', 'UNLOCKED', ?, '" + currentDate + "')";
+        String ststusQuery = "INSERT INTO cust_status_table (Cust_ID, Debt, Cust_Rating, Cust_Role) VALUES (?, 0, 10, 'USER')";
         conn = SourceConnection.getConnection();
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
@@ -551,8 +687,13 @@ public abstract class DatabaseQueries {
 
                 int completed = pstmt.executeUpdate();
                 pstmt.close();
-                conn.close();
+                //conn.close();
                 if(completed == 1) {
+                    PreparedStatement pstmt2 = conn.prepareStatement(ststusQuery);
+                    pstmt2.setInt(1, newPin);
+                    pstmt2.execute();
+                    pstmt2.close();
+                    conn.close();
                     return "User created Successfully";
                 } else {
                     return "Error in creating user";
@@ -563,6 +704,65 @@ public abstract class DatabaseQueries {
                 throw new SQLException("Error in sending data");
             }
         }
+    }
+
+    public static List<BankUser> getAllUsers() throws IOException, SQLException {
+        List<BankUser> allUsers = new ArrayList<>();
+        String gwtAllQuery = "SELECT * FROM customers";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(gwtAllQuery);
+                ResultSet users = pstmt.executeQuery();
+                while(users.next()) {
+                    String userString = users.getNString("Cust_User");
+                    String userInfo = users.getString("Cust_Information");
+                    int pin = users.getInt("Cust_Pin");
+                    String status = users.getString("Cust_Status");
+                    String email = users.getString("Cust_Email");
+                        
+
+                    allUsers.add(new BankUser(userString, userInfo, pin, status, email));
+                }
+                users.close();
+                pstmt.close();
+                conn.close();
+                return allUsers;
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
+    }
+
+    public static String getUserRole(int userPin) throws IOException, SQLException {
+        String query = "SELECT Cust_Role FROM cust_status_table WHERE Cust_ID = ?";
+        String userRole = "USER";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(query);
+                pstmt.setInt(1, userPin);
+                ResultSet role = pstmt.executeQuery();
+                while(role.next()) {
+                    userRole = role.getString("Cust_Role");
+                }
+                role.close();
+                pstmt.close();
+                conn.close();
+                return userRole;
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
+
     }
 
     public static String editUserInformation(String newInfo, String choice, int pin) throws IOException, SQLException {
@@ -605,13 +805,55 @@ public abstract class DatabaseQueries {
     }
 
     // this method will be used to lock a users account
-    public String flagUser(String option) {
+    public static String flagUser(int userPin) throws IOException, SQLException {
+        String lockAccount = "UPDATE customers SET Cust_Status = 'LOCKED' WHERE Cust_Pin = ?";
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(lockAccount);
+                pstmt.setInt(1, userPin);
+                pstmt.execute();
+                pstmt.close();
+                conn.close();
+                return "User account closed logout to finalize";
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
 
-        return "";
+        }
     }
 
-    public String documentBill(Bill b) throws IOException, SQLException {
-        String query = "INSERT INTO bills (Bill_Name, Bill_Due_Date, Bill_Amount, Bill_Type, Customer) VALUES (?, ?, ?, ?, ?)";
+    public static boolean isUserLocked(int custPin) throws IOException, SQLException {
+        String isLocked = "SELECT Cust_Status FROM customers WHERE Cust_Pin = ?";
+        boolean locked = false;
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(isLocked);
+                pstmt.setInt(1, custPin);
+                ResultSet status = pstmt.executeQuery();
+                while (status.next()) {
+                    if(status.getString("Cust_Status").equals("LOCKED")) {
+                        locked = true;
+                    }
+                }
+                return locked;
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException("Error in sending data");
+            }
+        }
+    }
+
+    public static String documentBill(Bill b, int userPin) throws IOException, SQLException {
+        String query = "INSERT INTO bills (Bill_Name, Bill_Due_Date, Bill_Amount, Bill_Type, Origin_Account, Customer) VALUES (?, ?, ?, ?, ?, ?)";
         conn = SourceConnection.getConnection();
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
@@ -624,6 +866,7 @@ public abstract class DatabaseQueries {
                 pstmt.setDouble(3, b.getAmountDue());
                 pstmt.setString(4, b.getType());
                 pstmt.setString(5, b.getAttachedAccount());
+                pstmt.setInt(6, userPin);
                 if(pstmt.executeUpdate() == 1) {
                     return "Bill " + b.getBillName() + " successfully documented";
                 } else {
@@ -636,7 +879,7 @@ public abstract class DatabaseQueries {
         }
     }
 
-    public String deleteBill(String name, String accNumber) throws IOException, SQLException {
+    public static String deleteBill(String name, String accNumber) throws IOException, SQLException {
         String deleteQuery = "DELETE FROM bills WHERE Bill_Name = ? AND Customer = ?";
         conn = SourceConnection.getConnection();
         if(conn == null) {
@@ -657,6 +900,39 @@ public abstract class DatabaseQueries {
                 throw new SQLException();
             }
         }
+    }
+
+    public static List<Bill> getAllBills(int custPin) throws IOException, SQLException {
+        String getQuery = "SELECT * FROM bills WHERE Customer = ?";
+        List<Bill> allBills = new ArrayList<>();
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            throw new IOException("Cannot establish Connection");
+        } else {
+            try {
+                conn.setCatalog("bank_db");
+                PreparedStatement pstmt = conn.prepareStatement(getQuery);
+                pstmt.setInt(1, custPin);
+                ResultSet bills = pstmt.executeQuery();
+                while (bills.next()) {
+                    String billName = bills.getString("Bill_Name");
+                    Date billDate = bills.getDate("Bill_Due_Date");
+                    double billAmount = bills.getDouble("Bill_Amount");
+                    String billType = bills.getString("Bill_Type");
+                    String originAccount = bills.getString("Origin_Account");
+
+                    allBills.add(new Bill(billName, billDate, billAmount, billType, originAccount));
+                }
+                bills.close();
+                pstmt.close();
+                conn.close();
+                return allBills;
+            } catch (SQLException e) {
+                e.printStackTrace();
+                throw new SQLException();
+            }
+        }
+
     }
 
     // this method will be called after ever bank action for real time updates

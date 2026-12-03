@@ -19,6 +19,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.shape.Rectangle;
@@ -62,6 +63,9 @@ public class frontController {
     @FXML
     private Label errorField;
 
+    @FXML 
+    CheckBox adminCheck;
+
     @FXML
     private void exitWindow(ActionEvent event) {
         Stage window = (Stage) ExitBtn.getScene().getWindow();
@@ -82,7 +86,7 @@ public class frontController {
             }
         }
 
-        String file = "db_credentials.txt";
+        String file = "mm_desktop/db_credentials.txt";
         try(BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             writer.write("DATABASE_URL=" + urlField.getText());
             writer.newLine();
@@ -98,6 +102,7 @@ public class frontController {
         try {
             DatabaseQueries.createDatabase();
             databaseStartup.migrate();
+            DatabaseQueries.createAdmin();
         } catch (SQLException e) {
             errorField.setText("Error in database instructions");
             e.printStackTrace();
@@ -143,6 +148,8 @@ public class frontController {
             SubmitLoginBtn.setOpacity(1);
             lofinFormShown = true;
             SubmitLoginBtn.setDisable(false);
+            adminCheck.setDisable(false);
+            adminCheck.setOpacity(1);
         } else {
             LoginBase.setOpacity(0);
             LoginLabel.setOpacity(0);
@@ -157,6 +164,8 @@ public class frontController {
             SubmitLoginBtn.setOpacity(0);
             lofinFormShown = false;
             SubmitLoginBtn.setDisable(true);
+            adminCheck.setDisable(true);
+            adminCheck.setOpacity(0);
         }
     }
 
@@ -201,6 +210,36 @@ public class frontController {
 
     @FXML
     public void login(ActionEvent event) {
+        if(adminCheck.isSelected()) {
+            if(LoginPasswordField.getText().isBlank()) {
+                errorField.setText("Please fill out password with admin pin");
+            }
+            try {
+                int numberPassword = Integer.parseInt(LoginPasswordField.getText());
+                String[] admin = DatabaseQueries.loginAdmin(numberPassword);
+                if(!admin[0].isBlank()) {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("adminWindow.fxml"));
+                        Parent root = loader.load();
+
+                        adminController control = loader.getController();
+                        control.setAdminInfo(admin);
+
+                        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+                        scene = new Scene(root);
+                        stage.setScene(scene);
+                        stage.show();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                errorField.setText("Could not establish connection");
+            } catch (SQLException e) {
+                e.printStackTrace();
+                errorField.setText("Error in retriving data");
+            } catch (NumberFormatException e) {
+                e.printStackTrace();
+                errorField.setText("Admin password is a 4 digit pin");
+            }
+        }
         ArrayList<Object> userAndMessage = null;
         if(LoginPasswordField.getText().isBlank() || LoginUsernameField.getText().isBlank()) {
             errorField.setText("Please fill out Login");
@@ -208,6 +247,11 @@ public class frontController {
             BankUser user = null;
             try {
                 userAndMessage = DatabaseQueries.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
+                user = (BankUser) userAndMessage.get(0);
+                if(DatabaseQueries.isUserLocked(user.getCustPin())) {
+                    errorField.setText("Cannot login account is locked wait for administrator");
+                    return;
+                }
             } catch (IOException e) {
                 errorField.setText("Could not establish connection");
             } catch (SQLException e) {
@@ -218,7 +262,6 @@ public class frontController {
             if(userAndMessage.size() == 1) {
                 errorField.setText(userAndMessage.get(0).toString());
             } else {
-                user = (BankUser) userAndMessage.get(0);
                 try {
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("homeWindow.fxml"));
                     Parent root = loader.load();

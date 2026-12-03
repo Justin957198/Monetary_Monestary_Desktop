@@ -57,4 +57,8 @@ public class BankUser {
     public String getEmail() {
         return this.email;
     }
+
+    public String toString() {
+        return "User: " + this.username + " Status: " + this.status;
+    }
 }

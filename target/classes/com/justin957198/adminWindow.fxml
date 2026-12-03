@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="425.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.justin957198.adminController">
+   <children>
+      <ListView fx:id="userList" layoutX="22.0" layoutY="91.0" prefHeight="240.0" prefWidth="535.0" />
+      <Button fx:id="unlockBtn" layoutX="290.0" layoutY="346.0" mnemonicParsing="false" onAction="#unlockUser" text="Unfreeze Account" />
+      <Button layoutX="417.0" layoutY="346.0" mnemonicParsing="false" text="Close Account" />
+      <TextField fx:id="userPinField" layoutX="132.0" layoutY="346.0" />
+      <Label layoutX="27.0" layoutY="346.0" text="Enter User Pin">
+         <font>
+            <Font size="16.0" />
+         </font>
+      </Label>
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="59.0" stroke="BLACK" strokeType="INSIDE" width="800.0" />
+      <Label alignment="CENTER" layoutX="10.0" layoutY="14.0" prefHeight="30.0" prefWidth="778.0" text="Admin Panel" textAlignment="CENTER" textFill="WHITE">
+         <font>
+            <Font name="System Bold" size="24.0" />
+         </font>
+      </Label>
+      <Label fx:id="adminLabel" layoutX="22.0" layoutY="62.0" prefHeight="30.0" prefWidth="138.0" text="Current Admin: " textAlignment="CENTER">
+         <font>
+            <Font name="System Bold" size="12.0" />
+         </font>
+      </Label>
+      <Button fx:id="signOutBtn" layoutX="728.0" layoutY="65.0" mnemonicParsing="false" onAction="#logout" text="Sign Out" />
+      <Label fx:id="confirmationLabel" layoutX="22.0" layoutY="384.0" prefHeight="18.0" prefWidth="766.0" textFill="#179102" />
+      <Label fx:id="errorField" layoutX="299.0" layoutY="68.0" prefHeight="18.0" prefWidth="328.0" textFill="RED" />
+   </children>
+</AnchorPane>

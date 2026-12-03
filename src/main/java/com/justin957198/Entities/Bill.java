@@ -57,4 +57,8 @@ public class Bill {
     public void setAttachedAccount(String newAcc) {
         this.accOnBill = newAcc;
     }
+
+    public String toString() {
+        return this.billName + " | $ " + this.amountDue + " | From Account " + this.accOnBill + " | Type: " + this.billType;
+    }
 }
