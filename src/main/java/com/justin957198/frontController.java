@@ -248,6 +248,10 @@ public class frontController {
             try {
                 userAndMessage = DatabaseQueries.loginRequest(LoginUsernameField.getText(), LoginPasswordField.getText());
                 user = (BankUser) userAndMessage.get(0);
+                if(user == null) {
+                    errorField.setText("User does not exist");
+                    return;
+                }
                 if(DatabaseQueries.isUserLocked(user.getCustPin())) {
                     errorField.setText("Cannot login account is locked wait for administrator");
                     return;

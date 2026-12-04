@@ -32,7 +32,10 @@
       <TextField fx:id="LoginUsernameField" disable="true" editable="false" layoutX="181.0" layoutY="336.0" opacity="0.0" prefHeight="25.0" prefWidth="170.0" promptText="Username" />
       <TextField fx:id="LoginPasswordField" disable="true" editable="false" layoutX="181.0" layoutY="374.0" opacity="0.0" prefHeight="25.0" prefWidth="170.0" promptText="Password" />
       <Button fx:id="SubmitLoginBtn" disable="true" layoutX="363.0" layoutY="374.0" mnemonicParsing="false" onAction="#login" opacity="0.0" text="Login" />
-      <Label fx:id="errorField" alignment="CENTER" layoutX="11.0" layoutY="87.0" prefHeight="18.0" prefWidth="637.0" textFill="RED" />
+      <Label fx:id="errorField" alignment="CENTER" layoutX="11.0" layoutY="87.0" prefHeight="44.0" prefWidth="638.0" textFill="#b40000">
+         <font>
+            <Font name="System Bold" size="14.0" />
+         </font></Label>
       <Button fx:id="databaseSetupBtn" layoutX="657.0" layoutY="92.0" mnemonicParsing="false" onAction="#getDatabaseForm" text="Database Setup" />
       <Rectangle fx:id="dataFormBox" arcHeight="5.0" arcWidth="5.0" fill="#4e7ca6" height="204.0" layoutX="443.0" layoutY="136.0" opacity="0.0" stroke="BLACK" strokeType="INSIDE" width="331.0" />
       <Label fx:id="dataFormTitle" layoutX="571.0" layoutY="147.0" opacity="0.0" text="Set up database" textFill="WHITE" />

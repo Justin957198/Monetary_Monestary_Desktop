@@ -161,6 +161,7 @@ public class homeController {
             accChoice.setOpacity(0);
             moneyInput.setDisable(true);
             moneyInput.setOpacity(0);
+            moneyInput.clear();
             subAccBtn.setDisable(true);
             subAccBtn.setOpacity(0);
             transBtn.setDisable(true);
@@ -318,12 +319,14 @@ public class homeController {
             accountNumLabel.setVisible(false);
             billNameInput.setDisable(true);
             billNameInput.setVisible(false);
+            billNameInput.clear();
             billDateInput.setDisable(true);
             billDateInput.setVisible(false);
             isRepeating.setDisable(true);
             isRepeating.setVisible(false);
             billAmountInput.setDisable(true);
             billAmountInput.setVisible(false);
+            billAmountInput.clear();
             billAccChoice.setDisable(true);
             billAccChoice.setVisible(false);
             billSubBtn.setDisable(true);

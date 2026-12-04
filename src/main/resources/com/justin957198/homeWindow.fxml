@@ -25,7 +25,6 @@
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="16.0" layoutX="-1.0" layoutY="52.0" stroke="TRANSPARENT" strokeType="INSIDE" width="200.0" />
       <Button fx:id="openAccBtn" layoutX="44.0" layoutY="128.0" mnemonicParsing="false" onAction="#goToAccManip" prefHeight="26.0" prefWidth="105.0" text="Open Account" />
       <Button fx:id="transaBtn" layoutX="44.0" layoutY="168.0" mnemonicParsing="false" onAction="#goToHistory" prefHeight="26.0" prefWidth="105.0" text="Transactions" />
-      <Button layoutX="44.0" layoutY="210.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Lock Account" />
       <Button fx:id="logoutBTN" layoutX="44.0" layoutY="377.0" mnemonicParsing="false" onAction="#logout" prefHeight="26.0" prefWidth="105.0" text="Logout" />
       <Line endX="-30.0" endY="202.5" layoutX="229.0" layoutY="85.0" startX="571.0000610351562" startY="202.5" />
       <Button fx:id="docBill" layoutX="208.0" layoutY="189.0" mnemonicParsing="false" onAction="#revealBillForm" prefHeight="26.0" prefWidth="87.0" text="Bill Form" />

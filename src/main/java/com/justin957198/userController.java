@@ -65,7 +65,6 @@ public class userController {
         }
         nameField.setText("Full name: " + user.getInfo()[0]);
         emailAndAddress.setText("User email: " + user.getEmail() + " / User address: " + user.getInfo()[3]);
-        userStatus.setText("...");
         phoneAndDOB.setText("User phone: " + user.getInfo()[1] + " / Date of birth: " + user.getInfo()[4]);
     }
 
