@@ -4,6 +4,7 @@ package com.justin957198.DatabaseManager;
 import java.io.FileInputStream;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Properties;
@@ -16,7 +17,7 @@ public abstract class SourceConnection {
     public static Connection getConnection() {
         Properties env = new Properties();
         MysqlDataSource data;
-        try (FileInputStream input = new FileInputStream("db_credentials.txt")){
+        try (FileInputStream input = new FileInputStream(Path.of(System.getProperty("user.home"), "monestary_folder", "db_credentials.txt").toFile())) {
             env.load(input);
             data = new MysqlDataSource();
             data.setURL(env.getProperty("DATABASE_URL"));

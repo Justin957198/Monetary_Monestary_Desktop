@@ -85,7 +85,7 @@ public class frontController {
                 return;
             }
         }
-
+/* 
         String file = "mm_desktop/db_credentials.txt";
         try(BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             writer.write("DATABASE_URL=" + urlField.getText());
@@ -98,10 +98,10 @@ public class frontController {
             errorField.setText("Error in writing to file");
             return;
         }
-
+*/
         try {
+            databaseStartup.migrate(urlField.getText(), userField.getText(), passwordField.getText());
             DatabaseQueries.createDatabase();
-            databaseStartup.migrate();
             DatabaseQueries.createAdmin();
         } catch (SQLException e) {
             errorField.setText("Error in database instructions");

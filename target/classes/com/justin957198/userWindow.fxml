@@ -20,7 +20,6 @@
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="16.0" layoutX="6.0" layoutY="55.0" stroke="TRANSPARENT" strokeType="INSIDE" width="200.0" />
       <Button fx:id="openAccBtn" layoutX="51.0" layoutY="131.0" mnemonicParsing="false" onAction="#goToAccManip" prefHeight="26.0" prefWidth="105.0" text="Open Account" />
       <Button fx:id="transBtn" layoutX="51.0" layoutY="171.0" mnemonicParsing="false" onAction="#goToHistory" prefHeight="26.0" prefWidth="105.0" text="Transactions" />
-      <Button layoutX="51.0" layoutY="213.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="105.0" text="Lock Account" />
       <Button fx:id="logoutBtn" layoutX="51.0" layoutY="380.0" mnemonicParsing="false" onAction="#logout" prefHeight="26.0" prefWidth="105.0" text="Logout" />
       <Label fx:id="usernameField" layoutX="221.0" layoutY="17.0" prefHeight="51.0" prefWidth="244.0" text="User">
          <font>
@@ -29,17 +28,16 @@
       </Label>
       <Label fx:id="nameField" layoutX="221.0" layoutY="84.0" prefHeight="35.0" prefWidth="538.0" text="name" />
       <Label fx:id="emailAndAddress" layoutX="221.0" layoutY="126.0" prefHeight="35.0" prefWidth="538.0" text="email / address" />
-      <Label fx:id="userStatus" layoutX="221.0" layoutY="171.0" prefHeight="35.0" prefWidth="538.0" text="Status" />
       <Label fx:id="phoneAndDOB" layoutX="221.0" layoutY="213.0" prefHeight="35.0" prefWidth="537.0" text="phone number / DOB" />
       <Button fx:id="homeBtn" layoutX="221.0" layoutY="274.0" mnemonicParsing="false" onAction="#goHome" prefHeight="26.0" prefWidth="73.0" text="Home" />
       <Label fx:id="errorField" layoutX="306.0" layoutY="62.0" prefHeight="18.0" prefWidth="368.0" textFill="RED" />
       <Button layoutX="306.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Edit Info" />
       <Button fx:id="lockBtn" layoutX="483.0" layoutY="274.0" mnemonicParsing="false" onAction="#revealQuestion" prefHeight="26.0" prefWidth="90.0" text="Lock Account" />
-      <Button fx:id="stateBtn" layoutX="394.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Statement" />
+      <Button fx:id="stateBtn" layoutX="394.0" layoutY="274.0" mnemonicParsing="false" onAction="#exportStatment" prefHeight="26.0" prefWidth="74.0" text="Statement" />
       <TextField fx:id="infoInput" layoutX="408.0" layoutY="316.0" prefHeight="26.0" prefWidth="165.0" promptText="Please enter replacement" />
       <Button fx:id="subBtn" layoutX="221.0" layoutY="355.0" mnemonicParsing="false" onAction="#editInformation" text="Submit" />
       <ChoiceBox fx:id="infoChoice" layoutX="220.0" layoutY="317.0" prefHeight="26.0" prefWidth="174.0" />
       <Label fx:id="confirmationLabel" layoutX="589.0" layoutY="279.0" prefHeight="18.0" prefWidth="90.0" text="Are you sure?" textFill="RED" visible="false" />
-      <Button fx:id="yesLockAccount" layoutX="674.0" layoutY="275.0" mnemonicParsing="false" onAction="#lockAccount" opacity="0.0" prefHeight="26.0" prefWidth="90.0" text="Yes" visible="false" />
+      <Button fx:id="yesLockAccount" layoutX="674.0" layoutY="275.0" mnemonicParsing="false" onAction="#lockAccount" prefHeight="26.0" prefWidth="90.0" text="Yes" visible="false" />
    </children>
 </AnchorPane>

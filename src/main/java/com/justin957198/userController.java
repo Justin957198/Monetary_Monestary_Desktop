@@ -1,12 +1,19 @@
 package com.justin957198;
 
+import java.io.BufferedWriter;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.Entities.BankUser;
+import com.justin957198.Entities.Transaction;
 import com.justin957198.Entities.UserAccount;
 
 import javafx.collections.FXCollections;
@@ -206,6 +213,29 @@ public class userController {
             errorField.setText("Error in retriving data");
             e.printStackTrace();
         }
+    }
+
+    @FXML 
+    public String exportStatment(ActionEvent event) {
+        try {
+            List<String> allTransactions = DatabaseQueries.getAllTransactions(accNumbers).stream().sorted(Comparator.comparing(Transaction -> Transaction.getOrigin())).map(Object::toString).toList();
+            BufferedWriter writer = new BufferedWriter(new FileWriter("Transactions_" + LocalDate.now() + ".txt"));
+            for(String t : allTransactions) {
+                writer.write(t);
+                writer.newLine();
+                writer.write("_______________");
+                writer.newLine();
+            }
+            writer.close();
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (SQLException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+
+        return "";
     }
 
     @FXML 

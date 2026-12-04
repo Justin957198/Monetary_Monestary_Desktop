@@ -2,6 +2,7 @@ package com.justin957198;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -71,6 +72,10 @@ public class accountManipController {
         savingsRadio.setToggleGroup(accTypeChoice);
         overChoice.getItems().add("NO");
         overChoice.getItems().add("YES");
+        this.accNumbers = new ArrayList<>();
+        for(UserAccount a : accounts) {
+            accNumbers.add(a.getAccNumber());
+        }
         try {
             accView.setItems(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).collect(Collectors.toList())));
         } catch (IOException e) {
@@ -206,18 +211,6 @@ public class accountManipController {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
-    }
-
-    @FXML 
-    public String manipAccount(ActionEvent event) {
-
-        return "";
-    }
-
-    @FXML 
-    public String lockAccount(ActionEvent event) {
-
-        return "";
     }
 
     @FXML 

@@ -59,6 +59,6 @@ public class BankUser {
     }
 
     public String toString() {
-        return "User: " + this.username + " Status: " + this.status;
+        return "User: " + this.username + " Status: " + this.status + " Pin: " + this.pin;
     }
 }

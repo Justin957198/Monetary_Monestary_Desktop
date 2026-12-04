@@ -70,6 +70,7 @@ public class adminController {
     public void unlockUser(ActionEvent event) {
         try {
             confirmationLabel.setText(DatabaseQueries.unlockUserAccount(Integer.parseInt(userPinField.getText())));
+            userList.setItems(FXCollections.observableList(DatabaseQueries.getAllUsers().stream().map(Object::toString).collect(Collectors.toList())));
         } catch (NumberFormatException e) {
             errorField.setText("User pin must be a number");
             e.printStackTrace();
