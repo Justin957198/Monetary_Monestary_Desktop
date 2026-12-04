@@ -33,7 +33,10 @@
             <Font size="30.0" />
          </font>
       </Label>
-      <Label fx:id="errorField" layoutX="310.0" layoutY="59.0" prefHeight="18.0" prefWidth="473.0" />
+      <Label fx:id="errorField" layoutX="215.0" layoutY="51.0" prefHeight="35.0" prefWidth="570.0">
+         <font>
+            <Font name="System Bold" size="16.0" />
+         </font></Label>
       <Button fx:id="actionsBtn" layoutX="208.0" layoutY="155.0" mnemonicParsing="false" onAction="#revealActionsMenu" prefHeight="26.0" prefWidth="87.0" text="Actions" />
       <Rectangle fx:id="outerActionBox" arcHeight="5.0" arcWidth="5.0" fill="#f4e04d" height="200.0" layoutX="309.0" layoutY="81.0" stroke="BLACK" strokeType="INSIDE" visible="false" width="473.0" />
       <Rectangle fx:id="innerActionBox" arcHeight="5.0" arcWidth="5.0" fill="#1c5d99" height="177.0" layoutX="321.0" layoutY="93.0" opacity="0.0" stroke="BLACK" strokeType="INSIDE" width="449.0" />

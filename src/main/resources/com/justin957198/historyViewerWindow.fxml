@@ -28,10 +28,9 @@
       <ListView fx:id="billView" fixedCellSize="30.0" layoutX="415.0" layoutY="150.0" prefHeight="200.0" prefWidth="370.0" />
       <Line endX="100.0" endY="221.0" layoutX="299.0" layoutY="204.0" startX="101.0" startY="-128.5" />
       <Button fx:id="userInfoBtn" layoutX="200.0" layoutY="18.0" mnemonicParsing="false" onAction="#goToUser" text="User Info" />
-      <Button fx:id="homeBtn" layoutX="280.0" layoutY="18.0" mnemonicParsing="false" onAction="#goToHome" text="Home" />
-      <Button layoutX="462.0" layoutY="18.0" mnemonicParsing="false" text="Security" />
+      <Button fx:id="homeBtn" layoutX="286.0" layoutY="18.0" mnemonicParsing="false" onAction="#goToHome" text="Home" />
       <Button fx:id="logoutBtn" layoutX="536.0" layoutY="18.0" mnemonicParsing="false" onAction="#logout" text="Logout" />
-      <Button fx:id="openAccBtn" layoutX="352.0" layoutY="18.0" mnemonicParsing="false" onAction="#goToAccManip" text="Open Account" />
+      <Button fx:id="openAccBtn" layoutX="426.0" layoutY="18.0" mnemonicParsing="false" onAction="#goToAccManip" text="Open Account" />
       <Label alignment="CENTER" layoutX="140.0" layoutY="109.0" prefHeight="18.0" prefWidth="119.0" text="Transactions">
          <font>
             <Font size="20.0" />
@@ -42,11 +41,20 @@
             <Font size="20.0" />
          </font>
       </Label>
-      <Label fx:id="errorField" layoutX="12.0" layoutY="91.0" prefHeight="18.0" prefWidth="376.0" textFill="RED" />
+      <Label fx:id="errorField" layoutX="12.0" layoutY="83.0" prefHeight="30.0" prefWidth="376.0" textFill="#c40000">
+         <font>
+            <Font name="System Bold" size="16.0" />
+         </font></Label>
       <ChoiceBox fx:id="sortChoice" layoutX="107.0" layoutY="367.0" prefWidth="150.0" />
       <Label layoutX="15.0" layoutY="366.0" prefHeight="26.0" prefWidth="83.0" text="Sort by" />
       <Button fx:id="sortTransBtn" layoutX="264.0" layoutY="367.0" mnemonicParsing="false" onAction="#sortTransactions" prefHeight="26.0" prefWidth="71.0" text="Sort" />
-      <Label fx:id="errorFieldBills" layoutX="412.0" layoutY="82.0" prefHeight="18.0" prefWidth="376.0" textFill="RED" />
-      <Label fx:id="deductionLabel" layoutX="415.0" layoutY="372.0" text="Total Loss:" />
+      <Label fx:id="errorFieldBills" layoutX="412.0" layoutY="82.0" prefHeight="30.0" prefWidth="376.0" textFill="#c40000">
+         <font>
+            <Font size="16.0" />
+         </font></Label>
+      <Label fx:id="deductionLabel" layoutX="415.0" layoutY="372.0" prefHeight="26.0" prefWidth="83.0" text="Total Loss:">
+         <font>
+            <Font size="14.0" />
+         </font></Label>
    </children>
 </AnchorPane>

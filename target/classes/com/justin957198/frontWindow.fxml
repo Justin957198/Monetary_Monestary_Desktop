@@ -22,7 +22,7 @@
       <Button fx:id="RegUserBtn" layoutX="41.0" layoutY="293.0" mnemonicParsing="false" onAction="#goToCreation" prefHeight="25.0" prefWidth="114.0" text="Register User" />
       <Button fx:id="LoginBtn" layoutX="41.0" layoutY="336.0" mnemonicParsing="false" onAction="#getLoginForm" prefHeight="25.0" prefWidth="114.0" text="Login" />
       <Button fx:id="ExitBtn" layoutX="739.0" layoutY="374.0" mnemonicParsing="false" onAction="#exitWindow" text="Exit" />
-      <Button layoutX="41.0" layoutY="380.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="114.0" text="Go Online" />
+      <Button disable="true" layoutX="41.0" layoutY="380.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="114.0" text="Go Online" />
       <Rectangle fx:id="LoginBase" arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="113.0" layoutX="169.0" layoutY="293.0" opacity="0.0" stroke="#f4e04d" strokeType="INSIDE" width="257.0" />
       <Label fx:id="LoginLabel" layoutX="181.0" layoutY="297.0" opacity="0.0" prefHeight="17.0" prefWidth="94.0" text="Login">
          <font>

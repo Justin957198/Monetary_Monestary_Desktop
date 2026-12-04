@@ -108,10 +108,10 @@ public class homeController {
             accDash.setItems(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(UserAccount::toStringLight).collect(Collectors.toList())));
             DatabaseQueries.getAccountLimits(accNumbers.get(0));
         } catch (IOException e) {
-            // TODO Auto-generated catch block
+            errorField.setText("Error in connection");
             e.printStackTrace();
         } catch (SQLException e) {
-            // TODO Auto-generated catch block
+            errorField.setText("Error in retriving data");
             e.printStackTrace();
         }
 
