@@ -4,7 +4,6 @@ import java.io.IOException;
 //import java.sql.Date;
 import java.util.Date;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,10 +14,7 @@ import com.justin957198.Entities.BankUser;
 import com.justin957198.Entities.Bill;
 import com.justin957198.Entities.UserAccount;
 
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -35,7 +31,6 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 
@@ -51,7 +46,6 @@ public class homeController {
     private boolean actionsRevealed = false;
     private boolean billFormRevealed = false;
     String action = null;
-    int index = 0;
 
     @FXML
     Label errorField;
@@ -60,7 +54,7 @@ public class homeController {
     ListView<String> accDash;
 
     @FXML
-    Label welc_field;
+    Label welcome_field;
 
     @FXML 
     Label accChoiceLabel, accChoiceNum, accChoiceAmount, accChoiceConfirm;
@@ -84,7 +78,7 @@ public class homeController {
     CheckBox isRepeating;
 
     @FXML
-    Button informationBTN, logoutBTN, subAccBtn, transBtn, transaBtn, moveUpBtn, moveDownBtn, docBill, billSubBtn;
+    Button informationBTN, logoutBTN, subAccBtn, transBtn, transaBtn, docBill, billSubBtn;
 
     @FXML 
     RadioButton withdrawChoice, depositChoice;
@@ -100,7 +94,7 @@ public class homeController {
         actionGroup = new ToggleGroup();
         depositChoice.setToggleGroup(actionGroup);
         withdrawChoice.setToggleGroup(actionGroup);
-        welc_field.setText("Welcome " + user.getUsername());
+        welcome_field.setText("Welcome " + user.getUsername());
         for(UserAccount acc : accounts) {
             accNumbers.add(acc.getAccNumber());
         }
@@ -111,8 +105,11 @@ public class homeController {
             errorField.setText("Error in connection");
             e.printStackTrace();
         } catch (SQLException e) {
-            errorField.setText("Error in retriving data");
+            errorField.setText("Error in retrieving data");
             e.printStackTrace();
+        } catch (IndexOutOfBoundsException e) {
+            errorField.setText("No accounts on profile please open one.");
+            return;
         }
 
         accChoice.getItems().setAll(accNumbers);
@@ -200,9 +197,9 @@ public class homeController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("historyViewerWindow.fxml"));
             Parent root = loader.load();
 
-            historyViewerController historyViwer = loader.getController();
+            historyViewerController historyViewer = loader.getController();
 
-            historyViwer.importAccNumbersAndBills(accNumbers, user, accounts);
+            historyViewer.importAccNumbersAndBills(accNumbers, user, accounts);
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);
@@ -246,7 +243,7 @@ public class homeController {
 
             user = null;
             accounts.clear();
-            frontPage.outgoingMessege("Successfully Logged Out");
+            frontPage.outgoingMessage("Successfully Logged Out");
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);
@@ -368,12 +365,12 @@ public class homeController {
         }
 
         try {
-            DatabaseQueries.documentBill(new Bill(billNameInput.getText(), billDate, amountDue , billType, acc), user.getCustPin());
+            errorField.setText(DatabaseQueries.documentBill(new Bill(billNameInput.getText(), billDate, amountDue , billType, acc), user.getCustPin()));
         } catch (IOException e) {
             errorField.setText("Error in connection");
             e.printStackTrace();
         } catch (SQLException e) {
-            errorField.setText("Error in retriving data");
+            errorField.setText("Error in retrieving data");
             e.printStackTrace();
         }
 
@@ -381,14 +378,14 @@ public class homeController {
 
     @FXML 
     public String accActionsForm(ActionEvent event) {
-        String[] accs = {accChoice.getValue(), ""};
+        String[] acts = {accChoice.getValue(), ""};
         Toggle selectedButton = actionGroup.getSelectedToggle();
         if(selectedButton != null) {
             RadioButton selected = (RadioButton) selectedButton;
             this.action = selected.getText();
-        } else if(action.equals("TRANSFER") && accs.length > 0) {
-            accs[1] = destChoice.getValue();
-            if(accs[0].equals(accs[1])) {
+        } else if(action.equals("TRANSFER") && acts.length > 0) {
+            acts[1] = destChoice.getValue();
+            if(acts[0].equals(acts[1])) {
                 errorField.setText("Cannot transfer to the same account");
                 return "";
             }
@@ -397,7 +394,7 @@ public class homeController {
         }
 
         try {
-            String message = DatabaseQueries.manipCurrency(accs, Double.parseDouble(moneyInput.getText()), action);
+            String message = DatabaseQueries.manipCurrency(acts, Double.parseDouble(moneyInput.getText()), action);
             if(message.contains("Successfully")) {
                 setAccountFields(DatabaseQueries.getAccounts(user.getCustPin()), DatabaseQueries.refreshRequest(user.getCustPin()));
                 errorField.setText(message);
@@ -409,9 +406,9 @@ public class homeController {
         } catch (IOException e) {
             errorField.setText("Error in connection");
         } catch (SQLException e) {
-            errorField.setText("Error in retriving data");
+            errorField.setText("Error in retrieving data");
         } catch (Exception e) {
-            errorField.setText("Error has occured");
+            errorField.setText("Error has occurred");
         }
         return "";
     }

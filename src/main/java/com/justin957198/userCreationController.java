@@ -100,7 +100,7 @@ public class userCreationController {
                         return "";
                     }
                 } else {
-                    errorField.setText("Error user infomation formatted incorrectly");
+                    errorField.setText("Error user information formatted incorrectly");
                     return "";
                 }
             }
@@ -130,13 +130,11 @@ public class userCreationController {
             errorField.setText("Error in switching window");
             e.printStackTrace();
         } catch (NullPointerException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         } catch (SQLException e) {
-            errorField.setText("Error in retriving Data");
+            errorField.setText("Error in retrieving Data");
             e.printStackTrace();
         } catch (Exception e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         
@@ -215,11 +213,6 @@ public class userCreationController {
                 textInput.clear();
             }
         }
-    }
-
-    @FXML 
-    public void highlightFeilds() {
-        
     }
 
     @FXML 

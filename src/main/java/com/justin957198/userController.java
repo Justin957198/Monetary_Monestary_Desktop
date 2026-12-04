@@ -1,23 +1,19 @@
 package com.justin957198;
 
 import java.io.BufferedWriter;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.Entities.BankUser;
-import com.justin957198.Entities.Transaction;
 import com.justin957198.Entities.UserAccount;
 
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -39,10 +35,10 @@ public class userController {
     private boolean revealLockConfirmation = false;
 
     @FXML
-    Label usernameField, nameField, emailAndAddress, userStatus, phoneAndDOB, errorField, confirmationLabel;
+    Label usernameField, nameField, emailAndAddress, phoneAndDOB, errorField, confirmationLabel;
 
     @FXML 
-    Button homeBtn, infoBtn, proBtn, stateBtn, lockBtn, subBtn, userInfoBtn, openAccBtn, transBtn, logoutBtn, yesLockAccount;
+    Button homeBtn, stateBtn, lockBtn, subBtn, userInfoBtn, openAccBtn, transBtn, logoutBtn, yesLockAccount;
 
     @FXML 
     TextField infoInput;
@@ -136,9 +132,9 @@ public class userController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("historyViewerWindow.fxml"));
             Parent root = loader.load();
 
-            historyViewerController historyViwer = loader.getController();
+            historyViewerController historyViewer = loader.getController();
 
-            historyViwer.importAccNumbersAndBills(accNumbers, user, accounts);
+            historyViewer.importAccNumbersAndBills(accNumbers, user, accounts);
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);
@@ -176,7 +172,7 @@ public class userController {
                 e.printStackTrace();
                 return "";
             } catch (SQLException e) {
-                errorField.setText("Error in retriving data");
+                errorField.setText("Error in retrieving data");
                 e.printStackTrace();
                 return "";
             }
@@ -209,13 +205,13 @@ public class userController {
             errorField.setText("Could not establish connection");
             e.printStackTrace();
         } catch (SQLException e) {
-            errorField.setText("Error in retriving data");
+            errorField.setText("Error in retrieving data");
             e.printStackTrace();
         }
     }
 
     @FXML 
-    public String exportStatment(ActionEvent event) {
+    public String exportStatement(ActionEvent event) {
         try {
             List<String> allTransactions = DatabaseQueries.getAllTransactions(accNumbers).stream().sorted(Comparator.comparing(Transaction -> Transaction.getOrigin())).map(Object::toString).toList();
             BufferedWriter writer = new BufferedWriter(new FileWriter("Transactions_" + LocalDate.now() + ".txt"));
@@ -247,7 +243,7 @@ public class userController {
 
             user = null;
             accounts.clear();
-            frontPage.outgoingMessege("Successfully Logged Out");
+            frontPage.outgoingMessage("Successfully Logged Out");
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

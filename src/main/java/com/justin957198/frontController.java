@@ -1,12 +1,8 @@
 package com.justin957198;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Objects;
 
 import com.justin957198.DatabaseManager.DatabaseQueries;
 import com.justin957198.DatabaseManager.databaseStartup;
@@ -39,7 +35,7 @@ public class frontController {
     @FXML
     private Button ExitBtn, databaseSetupBtn, createDB;
 
-    private boolean lofinFormShown = false;
+    private boolean loginFormShown = false;
     private boolean databaseFormShown = false;
     
     @FXML
@@ -72,7 +68,7 @@ public class frontController {
         window.close();
     }
 
-    public void outgoingMessege(String message) {
+    public void outgoingMessage(String message) {
         errorField.setText(message);
     }
 
@@ -109,7 +105,6 @@ public class frontController {
         } catch (IOException e) {
             errorField.setText("Error in reading file");
         } catch (Exception e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         
@@ -136,7 +131,7 @@ public class frontController {
 
     @FXML
     private void getLoginForm(ActionEvent event) {
-        if(!lofinFormShown) {
+        if(!loginFormShown) {
             LoginBase.setOpacity(1);
             LoginLabel.setOpacity(1);
             LoginUsernameField.setOpacity(1);
@@ -146,7 +141,7 @@ public class frontController {
             LoginPasswordField.setEditable(true);
             LoginPasswordField.setDisable(false);
             SubmitLoginBtn.setOpacity(1);
-            lofinFormShown = true;
+            loginFormShown = true;
             SubmitLoginBtn.setDisable(false);
             adminCheck.setDisable(false);
             adminCheck.setOpacity(1);
@@ -162,7 +157,7 @@ public class frontController {
             LoginPasswordField.setDisable(true);
             LoginPasswordField.clear();
             SubmitLoginBtn.setOpacity(0);
-            lofinFormShown = false;
+            loginFormShown = false;
             SubmitLoginBtn.setDisable(true);
             adminCheck.setDisable(true);
             adminCheck.setOpacity(0);
@@ -234,7 +229,7 @@ public class frontController {
                 errorField.setText("Could not establish connection");
             } catch (SQLException e) {
                 e.printStackTrace();
-                errorField.setText("Error in retriving data");
+                errorField.setText("Error in retrieving data");
             } catch (NumberFormatException e) {
                 e.printStackTrace();
                 errorField.setText("Admin password is a 4 digit pin");
@@ -259,9 +254,9 @@ public class frontController {
             } catch (IOException e) {
                 errorField.setText("Could not establish connection");
             } catch (SQLException e) {
-                errorField.setText("Error in retriving data");
+                errorField.setText("Error in retrieving data");
             } catch (Exception e) {
-                errorField.setText("An Error has occured");
+                errorField.setText("An Error has occurred");
             }
             if(userAndMessage.size() == 1) {
                 errorField.setText(userAndMessage.get(0).toString());
@@ -283,7 +278,7 @@ public class frontController {
                     errorField.setText("Error in switching window");
                     e.printStackTrace();
                 } catch (SQLException e) {
-                    errorField.setText("Error in retriving data");
+                    errorField.setText("Error in retrieving data");
                     e.printStackTrace();
                 }
             }

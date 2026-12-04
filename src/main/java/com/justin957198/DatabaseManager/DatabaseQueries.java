@@ -8,10 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import java.util.TreeMap;
@@ -23,7 +21,7 @@ import com.justin957198.Entities.UserAccount;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 
-// This class hoids all the database queries for retriving information / accounts / users / etc, all will be PreparedStatments due to user input, every connection should be closed after.
+// This class holds all the database queries for retrieving information / accounts / users / etc., all will be PreparedStatements due to user input, every connection should be closed after.
 public abstract class DatabaseQueries {
 
     private static Connection conn;
@@ -46,7 +44,7 @@ public abstract class DatabaseQueries {
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             }
         }
     }
@@ -74,7 +72,7 @@ public abstract class DatabaseQueries {
 
             } catch (SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             }
         }
     }
@@ -118,7 +116,7 @@ public abstract class DatabaseQueries {
                 return userAndMessage;
             } catch(SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             } catch(NullPointerException e) {
                 e.printStackTrace();
                 throw new NullPointerException("Not all fields filled");
@@ -152,7 +150,7 @@ public abstract class DatabaseQueries {
                 return adminInfo;
             } catch(SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             }
         }
     }
@@ -206,7 +204,7 @@ public abstract class DatabaseQueries {
                 return new BankUser(userString, userInfo, pin, status, email);
             } catch (SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             }
         }
     }
@@ -241,7 +239,7 @@ public abstract class DatabaseQueries {
                 conn.close();
             } catch (SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             }
         }
 
@@ -278,7 +276,7 @@ public abstract class DatabaseQueries {
                 conn.close();
             } catch (SQLException e) {
                 e.printStackTrace();
-                throw new SQLException("Error in retriving data");
+                throw new SQLException("Error in retrieving data");
             }
         }
 
@@ -402,7 +400,7 @@ public abstract class DatabaseQueries {
 
     public static Double getAccount(String accNumber) throws IOException, SQLException {
         String sqlQuery = "SELECT Currency_Viewer FROM accounts WHERE Account_Number = ?";
-        double currentMpney = 0;
+        double currentMoney = 0;
         conn = SourceConnection.getConnection();
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
@@ -413,15 +411,15 @@ public abstract class DatabaseQueries {
                 pstmt.setString(1, accNumber);
                 ResultSet rs = pstmt.executeQuery();
                 while(rs.next()) {
-                    currentMpney = rs.getDouble("Currency_Viewer");
+                    currentMoney = rs.getDouble("Currency_Viewer");
                 }
                 rs.close();
                 pstmt.close();
                 conn.close();
         } catch(SQLException e) {
-            throw new SQLException(" Error in retriving information");
+            throw new SQLException(" Error in retrieving information");
         }
-            return currentMpney;
+            return currentMoney;
         }
         
     }
@@ -457,9 +455,9 @@ public abstract class DatabaseQueries {
                 conn.close();
                 return parameters;
             } catch (SQLException e) {
-                throw new SQLException(" Error in retriving information");
+                throw new SQLException(" Error in retrieving information");
             } catch (NumberFormatException e) {
-                throw new NumberFormatException("Acc constraints cannot be numerized");
+                throw new NumberFormatException("Acc constraints cannot be numbered");
             }
         }
     }
@@ -490,7 +488,7 @@ public abstract class DatabaseQueries {
                         int completed = pstmt.executeUpdate();
                         if(completed > 0) {
                             documentTransaction(new Transaction(action, money, accNumbers[0]));
-                            return "Successfully deposited " + money + " into account " + accNumbers[0] + " at time " + LocalDateTime.now();
+                            return "Successfully deposited " + money + " into account " + accNumbers[0];
                         } else {
                             return "Error deposit not completed";
                         }
@@ -502,7 +500,7 @@ public abstract class DatabaseQueries {
             case "WITHDRAW" ->{
                 BigDecimal startingFunds = BigDecimal.valueOf(getAccount(accNumbers[0]));
                 if(startingFunds.compareTo(BigDecimal.ZERO) == -1) {
-                    return "Balance negetive cannot withdraw";
+                    return "Balance negative cannot withdraw";
                 }
                 BigDecimal subtractingFunds = BigDecimal.valueOf(money);
                 conn = SourceConnection.getConnection();
@@ -526,7 +524,7 @@ public abstract class DatabaseQueries {
                         int completed = pstmt.executeUpdate();
                         if(completed > 0) {
                             documentTransaction(new Transaction(action, money, accNumbers[0]));
-                            return "Successfully withdrawn " + money + " from " + accNumbers[0] + " at time " + LocalDateTime.now();
+                            return "Successfully withdrawn " + money + " from " + accNumbers[0];
                         } else {
                             return "Error withdraw not completed";
                         }
@@ -544,7 +542,7 @@ public abstract class DatabaseQueries {
                         return "Transfer exceeds account transfer limit";
                     }
                 }
-                BigDecimal originDiffrence = originFunds.subtract(BigDecimal.valueOf(money));
+                BigDecimal originDifference = originFunds.subtract(BigDecimal.valueOf(money));
                 BigDecimal destinationFunds = BigDecimal.valueOf(getAccount(accNumbers[1]));
                 BigDecimal destinationSum = destinationFunds.add(BigDecimal.valueOf(money));
                 conn = SourceConnection.getConnection();
@@ -555,21 +553,18 @@ public abstract class DatabaseQueries {
                     try {
                         conn.setCatalog("bank_db");
                         PreparedStatement pstmt = conn.prepareStatement(sqlQueryOne);
-                        pstmt.setDouble(1, originDiffrence.setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        pstmt.setDouble(1, originDifference.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmt.setString(2, accNumbers[0]);
-//                        int completed = pstmt.executeUpdate();
-//                        pstmt.close();
                         PreparedStatement pstmtTwo = conn.prepareStatement(sqlQueryOne);
                         pstmtTwo.setDouble(1, destinationSum.setScale(2, RoundingMode.HALF_UP).doubleValue());
                         pstmtTwo.setString(2, accNumbers[1]);
-//                        pstmtTwo.close();
                         int completed = pstmt.executeUpdate();
                         completed = completed + pstmtTwo.executeUpdate();
                         pstmt.close();
                         pstmtTwo.close();
                         if(completed > 1) {
                             documentTransaction(new Transaction(action, money, accNumbers[0]));
-                            return "Successfully completed transfer between account " + accNumbers[0] + " and " + accNumbers[1] + " at time " + LocalDateTime.now();
+                            return "Successfully completed transfer between account " + accNumbers[0] + " and " + accNumbers[1];
                         } else {
                             return "Error couldn't preform transfer on accounts " + accNumbers[0] + " and " + accNumbers[1];
                         }
@@ -666,7 +661,7 @@ public abstract class DatabaseQueries {
         }
         String createUser = "INSERT INTO Customers (Cust_User, Cust_Password, Cust_Information, Cust_pin, Cust_Account_Type, Cust_status, Cust_Email, Cust_Creation_Date) VALUES " 
         + " (?,?, (JSON_OBJECT('Cust_Identification_Token', ?, 'Cust_Phone', ?, 'Cust_Birthday', ?, 'Cust_Gender', ?, 'Cust_Name', ?, 'Cust_Address', ?)), ?, 'BASIC', 'UNLOCKED', ?, '" + currentDate + "')";
-        String ststusQuery = "INSERT INTO cust_status_table (Cust_ID, Debt, Cust_Rating, Cust_Role) VALUES (?, 0, 10, 'USER')";
+        String statusQuery = "INSERT INTO cust_status_table (Cust_ID, Debt, Cust_Rating, Cust_Role) VALUES (?, 0, 10, 'USER')";
         conn = SourceConnection.getConnection();
         if(conn == null) {
             throw new IOException("Cannot establish Connection");
@@ -689,7 +684,7 @@ public abstract class DatabaseQueries {
                 pstmt.close();
                 //conn.close();
                 if(completed == 1) {
-                    PreparedStatement pstmt2 = conn.prepareStatement(ststusQuery);
+                    PreparedStatement pstmt2 = conn.prepareStatement(statusQuery);
                     pstmt2.setInt(1, newPin);
                     pstmt2.execute();
                     pstmt2.close();
@@ -879,28 +874,28 @@ public abstract class DatabaseQueries {
         }
     }
 
-    public static String deleteBill(String name, String accNumber) throws IOException, SQLException {
-        String deleteQuery = "DELETE FROM bills WHERE Bill_Name = ? AND Customer = ?";
-        conn = SourceConnection.getConnection();
-        if(conn == null) {
-            throw new IOException("Cannot establish Connection");
-        } else {
-            try {
-                conn.setCatalog("bank_db");
-                PreparedStatement pstmt = conn.prepareStatement(deleteQuery);
-                pstmt.setString(1, name);
-                pstmt.setString(2, accNumber);
-                if(pstmt.executeUpdate() == 1) {
-                    return "Successfully deleted bill " + name;
-                } else {
-                    return "Error in deleting bill";
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-                throw new SQLException();
-            }
-        }
-    }
+//    public static String deleteBill(String name, String accNumber) throws IOException, SQLException {
+//        String deleteQuery = "DELETE FROM bills WHERE Bill_Name = ? AND Customer = ?";
+//        conn = SourceConnection.getConnection();
+//        if(conn == null) {
+//            throw new IOException("Cannot establish Connection");
+//        } else {
+//            try {
+//                conn.setCatalog("bank_db");
+//                PreparedStatement pstmt = conn.prepareStatement(deleteQuery);
+//                pstmt.setString(1, name);
+//                pstmt.setString(2, accNumber);
+//                if(pstmt.executeUpdate() == 1) {
+//                    return "Successfully deleted bill " + name;
+//                } else {
+//                    return "Error in deleting bill";
+//                }
+//            } catch (SQLException e) {
+//                e.printStackTrace();
+//                throw new SQLException();
+//            }
+//        }
+//    }
 
     public static List<Bill> getAllBills(int custPin) throws IOException, SQLException {
         String getQuery = "SELECT * FROM bills WHERE Customer = ?";
@@ -933,13 +928,6 @@ public abstract class DatabaseQueries {
             }
         }
 
-    }
-
-    // this method will be called after ever bank action for real time updates
-    public BankUser refresh(String username) {
-        BankUser updatedUser = null;
-
-        return updatedUser;
     }
     
 }

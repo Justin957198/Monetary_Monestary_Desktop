@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 import com.justin957198.DatabaseManager.DatabaseQueries;
 
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -97,7 +96,7 @@ public class adminController {
             frontController frontPage = loader.getController();
 
             
-            frontPage.outgoingMessege("Successfully Logged Out");
+            frontPage.outgoingMessage("Successfully Logged Out");
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

@@ -292,7 +292,7 @@ public class accountManipController {
 
             user = null;
             accounts.clear();
-            frontPage.outgoingMessege("Successfully Logged Out");
+            frontPage.outgoingMessage("Successfully Logged Out");
 
             stage = (Stage)((Node)event.getSource()).getScene().getWindow();
             scene = new Scene(root);

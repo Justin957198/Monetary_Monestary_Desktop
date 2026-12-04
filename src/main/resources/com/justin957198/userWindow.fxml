@@ -33,7 +33,7 @@
       <Label fx:id="errorField" layoutX="306.0" layoutY="62.0" prefHeight="18.0" prefWidth="368.0" textFill="RED" />
       <Button layoutX="306.0" layoutY="274.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="74.0" text="Edit Info" />
       <Button fx:id="lockBtn" layoutX="483.0" layoutY="274.0" mnemonicParsing="false" onAction="#revealQuestion" prefHeight="26.0" prefWidth="90.0" text="Lock Account" />
-      <Button fx:id="stateBtn" layoutX="394.0" layoutY="274.0" mnemonicParsing="false" onAction="#exportStatment" prefHeight="26.0" prefWidth="74.0" text="Statement" />
+      <Button fx:id="stateBtn" layoutX="394.0" layoutY="274.0" mnemonicParsing="false" onAction="#exportStatement" prefHeight="26.0" prefWidth="74.0" text="Statement" />
       <TextField fx:id="infoInput" layoutX="408.0" layoutY="316.0" prefHeight="26.0" prefWidth="165.0" promptText="Please enter replacement" />
       <Button fx:id="subBtn" layoutX="221.0" layoutY="355.0" mnemonicParsing="false" onAction="#editInformation" text="Submit" />
       <ChoiceBox fx:id="infoChoice" layoutX="220.0" layoutY="317.0" prefHeight="26.0" prefWidth="174.0" />

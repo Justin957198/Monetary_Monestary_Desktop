@@ -41,8 +41,8 @@ public class UserAccount {
         this.money = money;
     }
 
-    public void setConstraints(String conts) {
-        this.accConstraints = conts;
+    public void setConstraints(String counts) {
+        this.accConstraints = counts;
     }
 
     public String toString() {
@@ -52,7 +52,7 @@ public class UserAccount {
     public String toStringLight() {
         double minimum = 0;
         try {
-            minimum = Double.parseDouble(getConstraints().substring(8, 13));
+            minimum = Double.parseDouble(getConstraints().substring(7, getConstraints().indexOf(",")));
         } catch (NumberFormatException e) {
             return "Account: " + this.type + " | # " + this.accNumber + " Current funds: " + this.money + " | cannot get minimum status";
         }
