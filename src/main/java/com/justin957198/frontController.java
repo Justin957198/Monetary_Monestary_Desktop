@@ -54,7 +54,7 @@ public class frontController {
     private TextField urlField, userField, passwordField;
 
     @FXML
-    private Button SubmitLoginBtn, testConnectBtn;
+    private Button SubmitLoginBtn;
 
     @FXML
     private Label errorField;
@@ -81,24 +81,14 @@ public class frontController {
                 return;
             }
         }
-/* 
-        String file = "mm_desktop/db_credentials.txt";
-        try(BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
-            writer.write("DATABASE_URL=" + urlField.getText());
-            writer.newLine();
-            writer.write("DATABASE_USER=" + userField.getText());
-            writer.newLine();
-            writer.write("DATABASE_PASS=" + passwordField.getText());
-            writer.newLine();
-        } catch (IOException e) {
-            errorField.setText("Error in writing to file");
-            return;
+        if(DatabaseQueries.testConnection()) {
+            errorField.setText("Database already set up");
         }
-*/
         try {
             databaseStartup.migrate(urlField.getText(), userField.getText(), passwordField.getText());
             DatabaseQueries.createDatabase();
             DatabaseQueries.createAdmin();
+            errorField.setText("Database | Tables | Admin set up successfully");
         } catch (SQLException e) {
             errorField.setText("Error in database instructions");
             e.printStackTrace();
@@ -178,8 +168,6 @@ public class frontController {
             userField.setOpacity(1);
             passwordField.setDisable(false);
             passwordField.setOpacity(1);
-            testConnectBtn.setDisable(false);
-            testConnectBtn.setOpacity(1);
             createDB.setDisable(false);
             createDB.setOpacity(1);
             databaseFormShown = true;
@@ -195,8 +183,6 @@ public class frontController {
             userField.setOpacity(-0);
             passwordField.setDisable(true);
             passwordField.setOpacity(0);
-            testConnectBtn.setDisable(true);
-            testConnectBtn.setOpacity(0);
             createDB.setDisable(true);
             createDB.setOpacity(0);
             databaseFormShown = false;

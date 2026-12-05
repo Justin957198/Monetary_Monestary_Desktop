@@ -41,7 +41,7 @@ public class accountManipController {
     private boolean delFormRevealed = false;
 
     @FXML 
-    Button homeBtn, userInfoBtn, transBtn, lockBtn, logoutBtn, openAccBtn, closeAccBtn, editAccBtn, lockIndivAccBtn, accSubmitBtn, deleteBtn;
+    Button homeBtn, userInfoBtn, transBtn, logoutBtn, openAccBtn, closeAccBtn, accSubmitBtn, deleteBtn;
 
     @FXML 
     Label errorField, confirmationField, formTitle, minLabel, overLabel, trasferLabel, deleteAccLabel;
@@ -184,6 +184,7 @@ public class accountManipController {
                     return "";
                 } else {
                     confirmationField.setText(message);
+                    revealAccMenu(event);
                     return "";
                 }
             } catch (IOException e) {
@@ -202,13 +203,14 @@ public class accountManipController {
 
         try {
             String message = DatabaseQueries.closeAccount(deleteAccField.getText());
-            errorField.setText(message);
+            confirmationField.setText(message);
             accView.getItems().setAll(FXCollections.observableList(DatabaseQueries.getAccounts(user.getCustPin()).stream().map(Object::toString).collect(Collectors.toList())));
+            revealAccDelMenu(event);
         } catch (SQLException e) {
             errorField.setText("Error in deleting data");
             e.printStackTrace();
         } catch (IOException e) {
-            // TODO Auto-generated catch block
+            errorField.setText("Error in establishing connection");
             e.printStackTrace();
         }
     }

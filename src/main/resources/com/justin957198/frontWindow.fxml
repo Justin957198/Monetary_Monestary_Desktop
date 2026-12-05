@@ -45,7 +45,6 @@
       <Label fx:id="urlLabel" layoutX="468.0" layoutY="180.0" opacity="0.0" text="URL" textFill="WHITE" />
       <Label fx:id="userLabel" layoutX="468.0" layoutY="223.0" opacity="0.0" text="USER" textFill="WHITE" />
       <Label fx:id="passLabel" layoutX="464.0" layoutY="271.0" opacity="0.0" text="PASSWORD" textFill="WHITE" />
-      <Button fx:id="testConnectBtn" disable="true" layoutX="464.0" layoutY="305.0" mnemonicParsing="false" opacity="0.0" prefHeight="26.0" prefWidth="114.0" text="Test Connection" />
       <Button fx:id="createDB" disable="true" layoutX="644.0" layoutY="306.0" mnemonicParsing="false" onAction="#setUpDatabase" opacity="0.0" prefHeight="26.0" prefWidth="114.0" text="Create Database" />
       <CheckBox fx:id="adminCheck" disable="true" layoutX="318.0" layoutY="302.0" mnemonicParsing="false" opacity="0.0" text="Admin Login" textFill="WHITE">
          <font>

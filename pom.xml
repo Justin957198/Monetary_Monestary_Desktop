@@ -9,7 +9,6 @@
         <maven.compiler.release>25</maven.compiler.release>
     </properties>
     <dependencies>
-
         <dependency>
             <groupId>at.favre.lib</groupId>
             <artifactId>bcrypt</artifactId>

@@ -27,6 +27,15 @@ public abstract class DatabaseQueries {
     private static Connection conn;
     static Random ran = new Random();
 
+
+    public static boolean testConnection() {
+        conn = SourceConnection.getConnection();
+        if(conn == null) {
+            return false;
+        }
+        return true;
+    }
+
     public static String createDatabase() throws SQLException, IOException {
         String database = "CREATE DATABASE IF NOT EXISTS bank_db";
         conn = SourceConnection.getConnection();
